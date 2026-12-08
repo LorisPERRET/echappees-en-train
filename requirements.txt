@@ -1,0 +1,12 @@
+pandas
+geopandas
+pyarrow
+shapely
+duckdb==2.0.1  # même version que app/requirements.txt (format de la base)
+requests
+scikit-learn
+matplotlib
+jupyter
+streamlit
+folium
+streamlit-folium

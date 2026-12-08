@@ -1,0 +1,259 @@
+{
+  "n_gares": 327,
+  "seuil_offre": 15,
+  "n_dotees": 245,
+  "variables": [
+    "Musées",
+    "Patrimoine",
+    "Nature",
+    "Randonnées",
+    "Activités",
+    "Terroir",
+    "Événements"
+  ],
+  "k": 7,
+  "scores_k": [
+    {
+      "k": 2,
+      "inertie": 1371.432,
+      "silhouette": 0.197,
+      "calinski_harabasz": 60.876,
+      "davies_bouldin": 1.746,
+      "stabilite_ari": 0.729
+    },
+    {
+      "k": 3,
+      "inertie": 1163.831,
+      "silhouette": 0.195,
+      "calinski_harabasz": 57.303,
+      "davies_bouldin": 1.75,
+      "stabilite_ari": 0.546
+    },
+    {
+      "k": 4,
+      "inertie": 987.475,
+      "silhouette": 0.219,
+      "calinski_harabasz": 59.186,
+      "davies_bouldin": 1.44,
+      "stabilite_ari": 0.682
+    },
+    {
+      "k": 5,
+      "inertie": 864.338,
+      "silhouette": 0.221,
+      "calinski_harabasz": 59.051,
+      "davies_bouldin": 1.383,
+      "stabilite_ari": 0.568
+    },
+    {
+      "k": 6,
+      "inertie": 759.96,
+      "silhouette": 0.223,
+      "calinski_harabasz": 60.07,
+      "davies_bouldin": 1.326,
+      "stabilite_ari": 0.641
+    },
+    {
+      "k": 7,
+      "inertie": 681.33,
+      "silhouette": 0.244,
+      "calinski_harabasz": 60.18,
+      "davies_bouldin": 1.217,
+      "stabilite_ari": 0.691
+    },
+    {
+      "k": 8,
+      "inertie": 629.273,
+      "silhouette": 0.232,
+      "calinski_harabasz": 58.416,
+      "davies_bouldin": 1.298,
+      "stabilite_ari": 0.645
+    }
+  ],
+  "silhouette": 0.244,
+  "ari_kmeans_vs_cah_ward": 0.409,
+  "ari_bootstrap_moyen": 0.692,
+  "ari_bootstrap_p10": 0.569,
+  "variance_acp": [
+    0.288,
+    0.191
+  ],
+  "profils": [
+    {
+      "profil": "Villes vertes (parcs, culture)",
+      "gares": 16,
+      "parts_moyennes": {
+        "Musées": 0.126,
+        "Patrimoine": 0.099,
+        "Nature": 0.308,
+        "Randonnées": 0.037,
+        "Activités": 0.063,
+        "Terroir": 0.065,
+        "Événements": 0.302
+      },
+      "mediane_lieux_5km": 58.5,
+      "mediane_voyageurs_2025": 157484.5,
+      "exemples": [
+        "Saint-Étienne Le Clapier",
+        "Saint-Étienne Carnot",
+        "Saint-Étienne Châteaucreux",
+        "Saint-Étienne Bellevue",
+        "Saint-Étienne La Terrasse",
+        "Tassin"
+      ]
+    },
+    {
+      "profil": "Montagne et activités",
+      "gares": 25,
+      "parts_moyennes": {
+        "Musées": 0.047,
+        "Patrimoine": 0.112,
+        "Nature": 0.051,
+        "Randonnées": 0.115,
+        "Activités": 0.546,
+        "Terroir": 0.068,
+        "Événements": 0.061
+      },
+      "mediane_lieux_5km": 38.0,
+      "mediane_voyageurs_2025": 139730.0,
+      "exemples": [
+        "Chedde",
+        "Saint-Gervais-les-Bains Le Fayet",
+        "Landry",
+        "Sallanches - Combloux - Megève",
+        "Aime - La Plagne",
+        "Évian-les-Bains"
+      ]
+    },
+    {
+      "profil": "Métropole culturelle",
+      "gares": 29,
+      "parts_moyennes": {
+        "Musées": 0.237,
+        "Patrimoine": 0.123,
+        "Nature": 0.105,
+        "Randonnées": 0.049,
+        "Activités": 0.171,
+        "Terroir": 0.048,
+        "Événements": 0.269
+      },
+      "mediane_lieux_5km": 81.0,
+      "mediane_voyageurs_2025": 378296.0,
+      "exemples": [
+        "Lyon Perrache",
+        "Lyon Jean Macé",
+        "Lyon Saint-Paul",
+        "Lyon Part Dieu",
+        "Lyon Gorge de Loup",
+        "Lyon Vaise"
+      ]
+    },
+    {
+      "profil": "Terroir et savoir-faire",
+      "gares": 34,
+      "parts_moyennes": {
+        "Musées": 0.042,
+        "Patrimoine": 0.147,
+        "Nature": 0.043,
+        "Randonnées": 0.109,
+        "Activités": 0.141,
+        "Terroir": 0.367,
+        "Événements": 0.152
+      },
+      "mediane_lieux_5km": 31.5,
+      "mediane_voyageurs_2025": 278862.5,
+      "exemples": [
+        "Belleville sur Sâone",
+        "Anse Halte",
+        "Pierrelatte",
+        "Chessy",
+        "Langeac",
+        "Bois-d'Oingt - Légny"
+      ]
+    },
+    {
+      "profil": "Randonnée",
+      "gares": 38,
+      "parts_moyennes": {
+        "Musées": 0.04,
+        "Patrimoine": 0.107,
+        "Nature": 0.119,
+        "Randonnées": 0.349,
+        "Activités": 0.117,
+        "Terroir": 0.099,
+        "Événements": 0.17
+      },
+      "mediane_lieux_5km": 41.0,
+      "mediane_voyageurs_2025": 36684.0,
+      "exemples": [
+        "Servoz",
+        "Vaudagne",
+        "Moûtiers - Salins - Brides-les-Bains",
+        "Viaduc Sainte-Marie",
+        "Les Houches",
+        "Annemasse"
+      ]
+    },
+    {
+      "profil": "Patrimoine et villes historiques",
+      "gares": 42,
+      "parts_moyennes": {
+        "Musées": 0.054,
+        "Patrimoine": 0.322,
+        "Nature": 0.046,
+        "Randonnées": 0.116,
+        "Activités": 0.169,
+        "Terroir": 0.132,
+        "Événements": 0.162
+      },
+      "mediane_lieux_5km": 27.5,
+      "mediane_voyageurs_2025": 107224.0,
+      "exemples": [
+        "Annecy",
+        "Pringy",
+        "Thonon-les-Bains",
+        "Brignais",
+        "Chaponost",
+        "Brioude"
+      ]
+    },
+    {
+      "profil": "Animation et événements",
+      "gares": 61,
+      "parts_moyennes": {
+        "Musées": 0.068,
+        "Patrimoine": 0.086,
+        "Nature": 0.075,
+        "Randonnées": 0.118,
+        "Activités": 0.162,
+        "Terroir": 0.081,
+        "Événements": 0.409
+      },
+      "mediane_lieux_5km": 44.0,
+      "mediane_voyageurs_2025": 186021.0,
+      "exemples": [
+        "Valence",
+        "Romans - Bourg-de-Péage",
+        "Vichy",
+        "Les Bossons",
+        "Taconnaz",
+        "Les Pélerins"
+      ]
+    },
+    {
+      "profil": "Offre limitée",
+      "gares": 82,
+      "parts_moyennes": null,
+      "mediane_lieux_5km": 10.0,
+      "mediane_voyageurs_2025": 40944.5,
+      "exemples": [
+        "Bonneville",
+        "Tarare",
+        "Mézériat",
+        "Bons-en-Chablais",
+        "Les Abrets - Fitilieu",
+        "Vonnas"
+      ]
+    }
+  ]
+}

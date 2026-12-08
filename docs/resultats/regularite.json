@@ -1,0 +1,81 @@
+{
+  "periode": [
+    "2013-01",
+    "2026-10"
+  ],
+  "n_mois": 166,
+  "regularite_moyenne": 90.0,
+  "regularite_12_derniers_mois": 89.5,
+  "profil_saisonnier_mediane": {
+    "janv.": 89.9,
+    "févr.": 90.4,
+    "mars": 91.4,
+    "avr.": 91.0,
+    "mai": 90.9,
+    "juin": 88.7,
+    "juil.": 89.3,
+    "août": 91.3,
+    "sept.": 90.6,
+    "oct.": 88.5,
+    "nov.": 87.1,
+    "déc.": 88.7
+  },
+  "meilleur_mois": "mars",
+  "pire_mois": "nov.",
+  "chocs": [
+    {
+      "mois": "déc. 2013",
+      "regularite": 83.8,
+      "annulation": 1.8,
+      "ecart_au_mois_type": -4.9
+    },
+    {
+      "mois": "avr. 2018",
+      "regularite": 87.3,
+      "annulation": 1.9,
+      "ecart_au_mois_type": -3.7
+    },
+    {
+      "mois": "janv. 2017",
+      "regularite": 86.4,
+      "annulation": 1.9,
+      "ecart_au_mois_type": -3.5
+    },
+    {
+      "mois": "juin 2016",
+      "regularite": 85.3,
+      "annulation": 1.7,
+      "ecart_au_mois_type": -3.4
+    },
+    {
+      "mois": "sept. 2016",
+      "regularite": 87.2,
+      "annulation": 1.7,
+      "ecart_au_mois_type": -3.4
+    },
+    {
+      "mois": "nov. 2016",
+      "regularite": 83.9,
+      "annulation": 1.6,
+      "ecart_au_mois_type": -3.2
+    },
+    {
+      "mois": "févr. 2013",
+      "regularite": 87.3,
+      "annulation": 1.1,
+      "ecart_au_mois_type": -3.1
+    },
+    {
+      "mois": "mars 2013",
+      "regularite": 88.4,
+      "annulation": 0.9,
+      "ecart_au_mois_type": -3.0
+    }
+  ],
+  "correlation_regularite_annulation": -0.26,
+  "mae_prevision_24_mois": {
+    "Naïf saisonnier (même mois l'an dernier)": 1.31,
+    "Moyenne du mois (années passées)": 1.07,
+    "Ridge (mois + t-1 + t-12)": 1.04
+  }
+}

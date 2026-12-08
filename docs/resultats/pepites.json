@@ -1,0 +1,178 @@
+{
+  "n_gares": 326,
+  "modele_retenu": "Forêt aléatoire",
+  "evaluation": [
+    {
+      "modele": "Moyenne (référence)",
+      "r2": -0.008,
+      "r2_ecart_type": 0.009,
+      "mae_log10": 0.734,
+      "r2_par_departement": -0.37,
+      "mae_log10_par_departement": 0.792,
+      "facteur_erreur_typique": 5.425
+    },
+    {
+      "modele": "Ridge",
+      "r2": 0.56,
+      "r2_ecart_type": 0.064,
+      "mae_log10": 0.468,
+      "r2_par_departement": 0.294,
+      "mae_log10_par_departement": 0.559,
+      "facteur_erreur_typique": 2.939
+    },
+    {
+      "modele": "Forêt aléatoire",
+      "r2": 0.617,
+      "r2_ecart_type": 0.063,
+      "mae_log10": 0.415,
+      "r2_par_departement": 0.303,
+      "mae_log10_par_departement": 0.537,
+      "facteur_erreur_typique": 2.598
+    },
+    {
+      "modele": "Gradient boosting",
+      "r2": 0.623,
+      "r2_ecart_type": 0.097,
+      "mae_log10": 0.421,
+      "r2_par_departement": 0.139,
+      "mae_log10_par_departement": 0.587,
+      "facteur_erreur_typique": 2.638
+    }
+  ],
+  "importance_permutation": {
+    "Trains au départ (samedi)": 0.5627,
+    "Destinations directes": 0.1105,
+    "Lieux « randos » à 5 km": 0.0295,
+    "Lieux à visiter à pied (1,5 km)": 0.0252,
+    "Temps depuis le pôle le plus proche": 0.0188,
+    "Restaurants à 5 km (densité urbaine)": 0.0129,
+    "Hébergements à 5 km": 0.0123,
+    "Lieux « activites » à 5 km": 0.0062,
+    "Lieux « musees » à 5 km": 0.0043,
+    "Lieux « nature » à 5 km": 0.0026,
+    "Lieux « evenements » à 5 km": 0.0019,
+    "Lieux « terroir » à 5 km": 0.0017,
+    "Lieux « patrimoine » à 5 km": 0.0005,
+    "Pas de direct depuis un pôle": 0.0004,
+    "Est un pôle": 0.0001
+  },
+  "criteres_pepite": {
+    "lieux_a_pied_min": 10,
+    "distance_pole_km_min": 15,
+    "trains_samedi_min": 6,
+    "residu_log10_max": -0.3
+  },
+  "n_pepites": 10,
+  "pepites": [
+    {
+      "nom": "Viaduc Sainte-Marie",
+      "profil": "Randonnée",
+      "voyageurs_2025": 2768,
+      "voyageurs_prevus": 27743,
+      "ratio": 0.1,
+      "lieux_5km": 99,
+      "lieux_a_pied": 40,
+      "trains_samedi": 29,
+      "minutes_depuis_pole": null
+    },
+    {
+      "nom": "Les Moussoux",
+      "profil": "Animation et événements",
+      "voyageurs_2025": 6223,
+      "voyageurs_prevus": 53515,
+      "ratio": 0.12,
+      "lieux_5km": 137,
+      "lieux_a_pied": 71,
+      "trains_samedi": 39,
+      "minutes_depuis_pole": null
+    },
+    {
+      "nom": "Donzère",
+      "profil": "Patrimoine et villes historiques",
+      "voyageurs_2025": 52686,
+      "voyageurs_prevus": 237681,
+      "ratio": 0.22,
+      "lieux_5km": 31,
+      "lieux_a_pied": 18,
+      "trains_samedi": 21,
+      "minutes_depuis_pole": 104
+    },
+    {
+      "nom": "Vic-sur-Cère",
+      "profil": "Patrimoine et villes historiques",
+      "voyageurs_2025": 15437,
+      "voyageurs_prevus": 51981,
+      "ratio": 0.3,
+      "lieux_5km": 19,
+      "lieux_a_pied": 11,
+      "trains_samedi": 13,
+      "minutes_depuis_pole": 126
+    },
+    {
+      "nom": "Le Lioran",
+      "profil": "Montagne et activités",
+      "voyageurs_2025": 19150,
+      "voyageurs_prevus": 51526,
+      "ratio": 0.37,
+      "lieux_5km": 19,
+      "lieux_a_pied": 14,
+      "trains_samedi": 13,
+      "minutes_depuis_pole": 110
+    },
+    {
+      "nom": "Murat",
+      "profil": "Montagne et activités",
+      "voyageurs_2025": 23356,
+      "voyageurs_prevus": 62658,
+      "ratio": 0.37,
+      "lieux_5km": 20,
+      "lieux_a_pied": 13,
+      "trains_samedi": 13,
+      "minutes_depuis_pole": 98
+    },
+    {
+      "nom": "Livron-sur-Drôme",
+      "profil": "Terroir et savoir-faire",
+      "voyageurs_2025": 170816,
+      "voyageurs_prevus": 437140,
+      "ratio": 0.39,
+      "lieux_5km": 41,
+      "lieux_a_pied": 10,
+      "trains_samedi": 28,
+      "minutes_depuis_pole": 82
+    },
+    {
+      "nom": "Les Tines",
+      "profil": "Animation et événements",
+      "voyageurs_2025": 8156,
+      "voyageurs_prevus": 20709,
+      "ratio": 0.39,
+      "lieux_5km": 138,
+      "lieux_a_pied": 10,
+      "trains_samedi": 39,
+      "minutes_depuis_pole": null
+    },
+    {
+      "nom": "Aime - La Plagne",
+      "profil": "Montagne et activités",
+      "voyageurs_2025": 139726,
+      "voyageurs_prevus": 340731,
+      "ratio": 0.41,
+      "lieux_5km": 57,
+      "lieux_a_pied": 17,
+      "trains_samedi": 41,
+      "minutes_depuis_pole": 125
+    },
+    {
+      "nom": "Romans - Bourg-de-Péage",
+      "profil": "Animation et événements",
+      "voyageurs_2025": 498249,
+      "voyageurs_prevus": 999594,
+      "ratio": 0.5,
+      "lieux_5km": 182,
+      "lieux_a_pied": 114,
+      "trains_samedi": 36,
+      "minutes_depuis_pole": 50
+    }
+  ]
+}

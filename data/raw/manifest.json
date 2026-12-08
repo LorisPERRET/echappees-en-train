@@ -1,0 +1,58 @@
+{
+  "gares": {
+    "file": "gares-de-voyageurs.csv",
+    "url": "https://ressources.data.sncf.com/api/explore/v2.1/catalog/datasets/gares-de-voyageurs/exports/csv?delimiter=%3B&use_labels=false",
+    "producer": "SNCF",
+    "licence": "ODbL",
+    "size_bytes": 264749,
+    "downloaded_at": "2026-12-08T07:02:41+00:00"
+  },
+  "gtfs": {
+    "file": "sncf-gtfs.zip",
+    "url": "https://eu.ftp.opendatasoft.com/sncf/plandata/Export_OpenData_SNCF_GTFS_NewTripId.zip",
+    "producer": "SNCF",
+    "licence": "ODbL",
+    "size_bytes": 5849134,
+    "downloaded_at": "2026-12-08T07:02:43+00:00"
+  },
+  "datatourisme": {
+    "file": "datatourisme-ara.csv",
+    "url": "https://static.data.gouv.fr/resources/datatourisme-la-plateforme-nationale-des-donnees-touristiques/5b3c2cee-44b7-48bd-b4e8-439a03ff6cd2/20261208-035443/datatourisme-reg-ara.csv",
+    "producer": "ADN Tourisme",
+    "licence": "Licence Ouverte 2.0",
+    "size_bytes": 43841635,
+    "downloaded_at": "2026-12-08T07:02:50+00:00"
+  },
+  "regularite_ter": {
+    "file": "regularite-mensuelle-ter.csv",
+    "url": "https://ressources.data.sncf.com/api/explore/v2.1/catalog/datasets/regularite-mensuelle-ter/exports/csv?delimiter=%3B&use_labels=false",
+    "producer": "SNCF",
+    "licence": "ODbL",
+    "size_bytes": 458771,
+    "downloaded_at": "2026-12-08T07:03:42+00:00"
+  },
+  "regularite_tgv": {
+    "file": "regularite-mensuelle-tgv-aqst.csv",
+    "url": "https://ressources.data.sncf.com/api/explore/v2.1/catalog/datasets/regularite-mensuelle-tgv-aqst/exports/csv?delimiter=%3B&use_labels=false",
+    "producer": "SNCF",
+    "licence": "ODbL",
+    "size_bytes": 2909048,
+    "downloaded_at": "2026-12-08T07:03:44+00:00"
+  },
+  "regularite_intercites": {
+    "file": "regularite-mensuelle-intercites.csv",
+    "url": "https://ressources.data.sncf.com/api/explore/v2.1/catalog/datasets/regularite-mensuelle-intercites/exports/csv?delimiter=%3B&use_labels=false",
+    "producer": "SNCF",
+    "licence": "ODbL",
+    "size_bytes": 435764,
+    "downloaded_at": "2026-12-08T07:03:45+00:00"
+  },
+  "frequentation": {
+    "file": "frequentation-gares.csv",
+    "url": "https://ressources.data.sncf.com/api/explore/v2.1/catalog/datasets/frequentation-gares/exports/csv?delimiter=%3B&use_labels=false",
+    "producer": "SNCF",
+    "licence": "ODbL",
+    "size_bytes": 214414,
+    "downloaded_at": "2026-12-08T07:09:30+00:00"
+  }
+}

@@ -1,0 +1,46 @@
+# Reconstruit la base de l'application chaque semaine à partir des sources ouvertes,
+# vérifie sa qualité, puis la publie comme fichier de la release « donnees ».
+# L'application déployée la télécharge via ESCAPADES_DB_URL (voir app/requetes.py).
+name: Données
+
+on:
+  schedule:
+    - cron: "0 4 * * 1"   # lundi 4 h UTC : les horaires SNCF sont mis à jour en fin de semaine
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  construire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Dépendances
+        run: pip install -r requirements.txt
+      - name: Téléchargement des sources
+        run: python etl/download.py --force
+      - name: Construction de la base
+        run: python etl/build.py
+      - name: Contrôles qualité
+        run: python etl/checks.py
+      - name: Profils touristiques et pépites (livrable 3)
+        run: |
+          python analysis/01_typologie.py
+          python analysis/02_pepites.py
+          python etl/profils.py
+      - name: Photos des communes (Wikidata, Wikimedia Commons)
+        run: python etl/photos.py
+      - name: Publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view donnees >/dev/null 2>&1 || \
+            gh release create donnees --title "Données de l'application" \
+              --notes "Base DuckDB reconstruite chaque semaine par le workflow Données."
+          gh release upload donnees data/processed/escapades.duckdb data/raw/manifest.json --clobber

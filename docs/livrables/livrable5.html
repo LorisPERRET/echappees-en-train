@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Livrable 5 — Rapport individuel sur la gestion de projet</title>
+<link rel="stylesheet" href="style.css">
+<style>
+@page { @bottom-left { content: "SAÉ Open Data · Groupe 2 · Livrable 5"; } }
+html { font-size: 9.6pt; }
+h2 { margin-top: 14px; }
+.consigne { font-size: 8.5pt; color: #7a5b00; background: #fff8dc; border: 1px dashed #d4b106; padding: 4px 8px; margin: 4px 0 8px; }
+</style>
+</head>
+<body>
+
+<span class="etiquette">SAÉ OPEN DATA · DÉFI « TOURISME EN TRAIN »</span>
+<h1>Rapport individuel sur la gestion de projet</h1>
+<div class="meta">
+  <span><b>Projet :</b> Échappées en train, livrable 5</span>
+  <span><b>Auteur :</b> <span class="a-completer">Prénom Nom</span></span>
+  <span><b>Équipe :</b> groupe 2, ISIMA FISA 3 (<span class="a-completer">noms des membres</span>)</span>
+  <span><b>Rendu :</b> 18 décembre 2026</span>
+</div>
+<p class="consigne">Trame à compléter : les passages surlignés et les encadrés pointillés sont à remplacer par ton expérience. Les faits sur le déroulé du projet (sections 2 et 3) sont déjà rédigés ; adapte-les si ta vision diffère. Supprime les encadrés avant le rendu.</p>
+
+<h2><span class="n">1</span>Mon rôle dans l'équipe</h2>
+<p class="consigne">Décris en 5 à 8 lignes : ton rôle principal (par exemple responsable des données et du pipeline, de l'application, des analyses, de la coordination, des livrables), les tâches que tu as prises en charge du début à la fin, et ce que tu as fait pour les autres (relectures, aide technique, animation des ateliers Miro).</p>
+<p><span class="a-completer">Au sein du groupe 2, j'ai principalement pris en charge … J'ai notamment … Je suis intervenu(e) en appui sur …</span></p>
+<table>
+  <tr><th style="width:34%">Lot de travail</th><th style="width:22%">Responsable</th><th>Ma contribution</th></tr>
+  <tr><td>Cadrage, story map (Miro), livrable 1</td><td><span class="a-completer">…</span></td><td><span class="a-completer">…</span></td></tr>
+  <tr><td>Collecte et base de données (ETL, DuckDB)</td><td><span class="a-completer">…</span></td><td><span class="a-completer">…</span></td></tr>
+  <tr><td>Application (Streamlit)</td><td><span class="a-completer">…</span></td><td><span class="a-completer">…</span></td></tr>
+  <tr><td>Analyses (livrable 3)</td><td><span class="a-completer">…</span></td><td><span class="a-completer">…</span></td></tr>
+  <tr><td>Déploiement et publication data.gouv.fr</td><td><span class="a-completer">…</span></td><td><span class="a-completer">…</span></td></tr>
+  <tr><td>Rédaction et relecture des livrables</td><td><span class="a-completer">…</span></td><td><span class="a-completer">…</span></td></tr>
+</table>
+
+<h2><span class="n">2</span>Organisation du projet</h2>
+<p><b>Méthode.</b> Nous avons cadré le projet avec une <b>story map</b> sur Miro (tableau « SAE Open Data Train ») : un persona, Léa, étudiante lyonnaise sans voiture, son parcours de bout en bout (choisir une gare, une date, voir les destinations, choisir ses trains et ses visites), puis un découpage en versions. La V1 se limite aux trains directs en Auvergne-Rhône-Alpes, testée sur trois gares pilotes ; la V2 ajoute une correspondance. Le critère de réussite est mesurable : un testeur choisit une sortie en moins de trois minutes.</p>
+<p><b>Phases.</b> Le travail a suivi quatre étapes, chacune terminée par une vérification : (0) exploration et bilan de faisabilité des données ; (1) chaîne de données et contrôles qualité automatiques ; (2) application V1 ; (3) analyses, déploiement et livrables. Passer par un bilan de faisabilité avant de coder nous a évité de construire des fonctions sur des données qui n'existent pas.</p>
+<p><b>Outils.</b> Miro pour le cadrage et les priorités ; un dépôt Git unique pour le code, les analyses et les livrables ; des scripts reproductibles plutôt que des manipulations à la main, pour que chacun puisse régénérer la base et les figures sur son poste. <span class="a-completer">Ajoute vos outils de coordination (messagerie, réunions, tableau de tâches) et, le cas échéant, les assistants d'IA utilisés et pour quoi.</span></p>
+<table>
+  <tr><th style="width:22%">Jalon</th><th>Contenu</th></tr>
+  <tr><td><span class="a-completer">date</span></td><td>Livrable 1 : fiche de synthèse du projet</td></tr>
+  <tr><td><span class="a-completer">date</span></td><td>Story map et priorités V1/V2 sur Miro</td></tr>
+  <tr><td>8 décembre 2026</td><td>Bilan de faisabilité ; décisions de périmètre (abandon des prix et du vélo) ; base et application V1</td></tr>
+  <tr><td>18 décembre 2026</td><td>Livrables 2 à 5 ; application en ligne et réutilisation publiée sur data.gouv.fr</td></tr>
+</table>
+
+<h2><span class="n">3</span>Décisions de pilotage</h2>
+<p>Le principal enjeu de gestion a été l'<b>écart entre l'ambition du livrable 1 et ce que permettent les données</b>. Plutôt que de tenir toutes les promesses à moitié, nous avons réduit le périmètre pour livrer un parcours complet :</p>
+<ul>
+  <li><b>Retards par ligne.</b> La régularité TER n'est publiée que par région et par mois : nous avons remplacé le « moteur d'itinéraires résilient » par une analyse régionale honnête de la régularité (livrable 3).</li>
+  <li><b>Vélo et prix.</b> Abandonnés par décision d'équipe : le vélo doublait l'intégration, et aucun jeu ouvert ne donne le prix d'un billet TER à une date.</li>
+  <li><b>Territoire.</b> L'Auvergne-Rhône-Alpes seulement, pour pouvoir tester nous-mêmes les résultats sur des gares que nous connaissons.</li>
+</ul>
+<p class="consigne">Ajoute ta position sur ces décisions : les as-tu proposées, soutenues, discutées ? Y a-t-il eu des désaccords, et comment ont-ils été tranchés ?</p>
+
+<h2><span class="n">4</span>Difficultés et réponses</h2>
+<table>
+  <tr><th style="width:34%">Difficulté</th><th>Ce que nous avons fait</th></tr>
+  <tr><td>Données touristiques mal classées (bars ou bibliothèques comptés comme visites)</td><td>Règles de classement explicites et contrôles automatiques qui échouent si l'erreur revient.</td></tr>
+  <tr><td>Premiers résultats d'analyse trompeurs (classes reflétant la taille des villes, « pépites » de banlieue)</td><td>Critères de validation fixés avant de regarder les résultats ; limites écrites dans le rapport plutôt que masquées.</td></tr>
+  <tr><td><span class="a-completer">Difficulté d'organisation vécue (charge, disponibilités en alternance, répartition…)</span></td><td><span class="a-completer">…</span></td></tr>
+</table>
+
+<h2><span class="n">5</span>Bilan personnel</h2>
+<p class="consigne">En 8 à 12 lignes : ce que tu as appris (techniquement et en gestion de projet), ce qui a bien fonctionné dans l'équipe, ce que tu ferais différemment (par exemple vérifier la disponibilité des données avant de rédiger le livrable 1, se fixer des points d'étape plus fréquents), et le lien avec ton alternance ou ton projet professionnel.</p>
+<p><span class="a-completer">Ce projet m'a appris … Ce qui a le mieux fonctionné … Si c'était à refaire, je … Dans mon entreprise, …</span></p>
+
+</body>
+</html>

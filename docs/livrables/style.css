@@ -1,0 +1,79 @@
+/* Mise en page commune des livrables 2 à 5 (même charte que le livrable 1). */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap");
+
+:root {
+  --bleu: #000091;
+  --encre: #161616;
+  --gris: #5a5a5a;
+  --filet: #dddddd;
+  --fond: #f6f6f6;
+  --vert: #18753c;
+  --fond-vert: #f0f8f2;
+  --fond-bleu: #f3f4fd;
+  --rail: #f2b705;
+}
+
+@page {
+  size: A4;
+  margin: 15mm 16mm 17mm;
+  @bottom-left { font: 8pt Inter, sans-serif; color: #777; }
+  @bottom-right { content: counter(page) " / " counter(pages); font: 8pt Inter, sans-serif; color: #777; }
+}
+
+* { box-sizing: border-box; }
+html { font-family: Inter, "Helvetica Neue", Arial, sans-serif; font-size: 10pt; color: var(--encre); line-height: 1.5; }
+body { margin: 0; }
+
+/* En-tête de document, repris du livrable 1 */
+.etiquette { display: inline-block; background: var(--fond-bleu); color: var(--bleu); font-weight: 600; font-size: 8pt;
+  letter-spacing: .04em; padding: 2px 8px; border-radius: 3px; }
+h1 { font-size: 20pt; line-height: 1.2; margin: 6px 0 4px; font-weight: 700; }
+.sous-titre { color: var(--gris); margin: 0 0 10px; font-size: 10.5pt; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 24px; border-left: 4px solid var(--bleu); background: var(--fond);
+  padding: 6px 12px; font-size: 8.5pt; margin-bottom: 14px; }
+.meta b { font-weight: 600; }
+
+h2 { color: var(--bleu); font-size: 13pt; margin: 20px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--filet);
+  break-after: avoid; display: flex; align-items: center; gap: 8px; }
+h2 .n { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; background: var(--bleu);
+  color: #fff; font-size: 9pt; border-radius: 2px; padding: 0 4px; }
+h3 { font-size: 10.5pt; margin: 14px 0 4px; break-after: avoid; }
+p { margin: 0 0 7px; text-align: justify; hyphens: auto; }
+ul, ol { margin: 0 0 8px; padding-left: 18px; }
+li { margin-bottom: 2px; }
+a { color: var(--bleu); text-decoration: none; }
+code, .mono { font-family: "JetBrains Mono", Menlo, monospace; font-size: 8.3pt; background: var(--fond); padding: 0 3px; border-radius: 2px; }
+pre { font-family: "JetBrains Mono", Menlo, monospace; font-size: 7.8pt; line-height: 1.4; background: var(--fond);
+  border-left: 3px solid var(--filet); padding: 8px 10px; margin: 6px 0 10px; white-space: pre-wrap; break-inside: avoid; }
+
+table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 8.5pt; }
+tr { break-inside: avoid; }
+tr:first-child { break-after: avoid; }
+thead { display: table-header-group; }
+th, td { border: 1px solid var(--filet); padding: 4px 6px; text-align: left; vertical-align: top; }
+th { background: var(--fond); font-weight: 600; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr.retenu td { background: #fffbea; font-weight: 600; }
+.licence { display: inline-block; border: 1px solid #bbb; border-radius: 3px; padding: 0 4px; font-size: 7.5pt; background: #fafafa; }
+
+figure { margin: 8px 0 12px; break-inside: avoid; text-align: center; }
+figure img { max-width: 100%; max-height: 98mm; border: 1px solid var(--filet); }
+figure img.nu { border: 0; }
+figcaption { font-size: 8.3pt; color: var(--gris); margin-top: 4px; text-align: left; }
+figcaption b { color: var(--encre); }
+.deux { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+.deux > * { min-width: 0; }
+.trois-un { display: grid; grid-template-columns: 2.2fr 1fr; gap: 12px; align-items: start; }
+
+.encadre { border-left: 4px solid var(--bleu); background: var(--fond-bleu); padding: 8px 12px; margin: 8px 0 12px; break-inside: avoid; }
+.encadre.vert { border-color: var(--vert); background: var(--fond-vert); }
+.encadre.suite { border: 1px dashed var(--vert); background: var(--fond-vert); }
+.encadre.limite { border-color: #b34000; background: #fef4f0; }
+.encadre p:last-child, .encadre ul:last-child { margin-bottom: 0; }
+.chiffres { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 0 12px; }
+.chiffres div { border: 1px solid var(--filet); padding: 6px 8px; }
+.chiffres b { display: block; font-size: 14pt; color: var(--bleu); }
+.chiffres span { font-size: 8pt; color: var(--gris); }
+.a-completer { background: #fff3b0; padding: 0 3px; }
+.saut { break-before: page; }
+.petit { font-size: 8.5pt; color: var(--gris); }

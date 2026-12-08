@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 240" width="840" height="240"><defs><marker id="pointe" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5a5a5a"/></marker></defs><rect x="10" y="10" width="190" height="50" rx="3" fill="white" stroke="#c8c8c8"/>
+<rect x="10" y="10" width="190" height="20" rx="3" fill="#f6f6f6"/>
+<text x="18" y="24" font-family="JetBrains Mono, Menlo, monospace" font-size="10.5" font-weight="600" fill="#161616" text-anchor="start">circulations</text>
+<text x="18" y="43" font-family="JetBrains Mono, Menlo, monospace" font-size="8.6" font-weight="400" fill="#5a5a5a" text-anchor="start">service_id</text>
+<text x="18" y="56" font-family="JetBrains Mono, Menlo, monospace" font-size="8.6" font-weight="400" fill="#5a5a5a" text-anchor="start">date</text>
+<rect x="10" y="80" width="190" height="63" rx="3" fill="white" stroke="#c8c8c8"/>
+<rect x="10" y="80" width="190" height="20" rx="3" fill="#f6f6f6"/>
+<text x="18" y="94" font-family="JetBrains Mono, Menlo, monospace" font-size="10.5" font-weight="600" fill="#161616" text-anchor="start">regularite_ter</text>
+<text x="18" y="113" font-family="JetBrains Mono, Menlo, monospace" font-size="8.6" font-weight="400" fill="#5a5a5a" text-anchor="start">date (mois), region</text>
+<text x="18" y="126" font-family="JetBrains Mono, Menlo, monospace" font-size="8.6" font-weight="400" fill="#5a5a5a" text-anchor="start">trains programmés,</text>
+<text x="18" y="139" font-family="JetBrains Mono, Menlo, monospace" font-size="8.6" font-weight="400" fill="#5a5a5a" text-anchor="start">circulés, annulés, en retard</text>
+<rect x="10" y="160" width="190" height="63" rx="3" fill="white" stroke="#c8c8c8"/>
+<rect x="10" y="160" width="190" height="20" rx="3" fill="#f6f6f6"/>
+<text x="18" y="174" font-family="JetBrains Mono, Menlo, monospace" font-size="10.5" font-weight="600" fill="#161616" text-anchor="start">sources</text>
+<text x="18" y="193" font-family="JetBrains Mono, Menlo, monospace" font-size="8.6" font-weight="400" fill="#5a5a5a" text-anchor="start">source, url, producer</text>
+<text x="18" y="206" font-family="JetBrains Mono, Menlo, monospace" font-size="8.6" font-weight="400" fill="#5a5a5a" text-anchor="start">licence, size_bytes</text>
+<text x="18" y="219" font-family="JetBrains Mono, Menlo, monospace" font-size="8.6" font-weight="400" fill="#5a5a5a" text-anchor="start">downloaded_at</text>
+<rect x="220" y="10" width="190" height="115" rx="3" fill="white" stroke="#000091"/>
+<rect x="220" y="10" width="190" height="20" rx="3" fill="#000091"/>
+<text x="228" y="24" font-family="JetBrains Mono, Menlo, monospace" font-size="10.5" font-weight="600" fill="white" text-anchor="start">dessertes</text>
+<text x="228" y="43" font-family="JetBrains Mono, Menlo, monospace" font-size="8.6" font-weight="400" fill="#5a5a5a" text-anchor="start">trip_id</text>
+<text x="228" y="56" font-family="JetBrains Mono, Menlo, monospace" font-size="8.6" font-weight="400" fill="#5a5a5a" text-anchor="start">service_id → circulations</text>
+<text x="228" y="69" font-family="JetBrains Mono, Menlo, monospace" font-size="8.6" font-weight="400" fill="#5a5a5a" text-anchor="start">uic_o → gares</text>
+<text x="228" y="82" font-family="JetBrains Mono, Menlo, monospace" font-size="8.6" font-weight="400" fill="#5a5a5a" text-anchor="start">uic_d → gares</text>
+<text x="228" y="95" font-family="JetBrains Mono, Menlo, monospace" font-size="8.6" font-weight="400" fill="#5a5a5a" text-anchor="start">mode, ligne</text>
+<text x="228" y="108" font-family="JetBrains Mono, Menlo, monospace" font-size="8.6" font-weight="400" fill="#5a5a5a" text-anchor="start">dep_min, arr_min</text>
+<text x="228" y="121" font-family="JetBrains Mono, Menlo, monospace" font-size="8.6" font-weight="400" fill="#5a5a5a" text-anchor="start">duree_min, distance_km</text>
+<rect x="220" y="150" width="190" height="76" rx="3" fill="white" stroke="#c8c8c8"/>
+<rect x="220" y="150" width="190" height="20" rx="3" fill="#f6f6f6"/>
+<text x="228" y="164" font-family="JetBrains Mono, Menlo, monospace" font-size="10.5" font-weight="600" fill="#161616" text-anchor="start">regularite_od</text>
+<text x="228" y="183" font-family="JetBrains Mono, Menlo, monospace" font-size="8.6" font-weight="400" fill="#5a5a5a" text-anchor="start">date, mode</text>
+<text x="228" y="196" font-family="JetBrains Mono, Menlo, monospace" font-size="8.6" font-weight="400" fill="#5a5a5a" text-anchor="start">gare_depart, gare_arrivee</text>
+<text x="228" y="209" font-family="JetBrains Mono, Menlo, monospace" font-size="8.6" font-weight="400" fill="#5a5a5a" text-anchor="start">trains_prevus, annulés,</text>
+<text x="228" y="222" font-family="JetBrains Mono, Menlo, monospace" font-size="8.6" font-weight="400" fill="#5a5a5a" text-anchor="start">retard, taux_regularite</text>
+<rect x="430" y="10" width="190" height="89" rx="3" fill="white" stroke="#000091"/>
+<rect x="430" y="10" width="190" height="20" rx="3" fill="#000091"/>
+<text x="438" y="24" font-family="JetBrains Mono, Menlo, monospace" font-size="10.5" font-weight="600" fill="white" text-anchor="start">gares</text>
+<text x="438" y="43" font-family="JetBrains Mono, Menlo, monospace" font-size="8.6" font-weight="400" fill="#5a5a5a" text-anchor="start">uic (clé)</text>
+<text x="438" y="56" font-family="JetBrains Mono, Menlo, monospace" font-size="8.6" font-weight="400" fill="#5a5a5a" text-anchor="start">nom, lat, lon</text>
+<text x="438" y="69" font-family="JetBrains Mono, Menlo, monospace" font-size="8.6" font-weight="400" fill="#5a5a5a" text-anchor="start">dept, in_aura</text>
+<text x="438" y="82" font-family="JetBrains Mono, Menlo, monospace" font-size="8.6" font-weight="400" fill="#5a5a5a" text-anchor="start">segment (A/B/C)</text>
+<text x="438" y="95" font-family="JetBrains Mono, Menlo, monospace" font-size="8.6" font-weight="400" fill="#5a5a5a" text-anchor="start">voyageurs_2025</text>
+<rect x="430" y="130" width="190" height="63" rx="3" fill="white" stroke="#000091"/>
+<rect x="430" y="130" width="190" height="20" rx="3" fill="#000091"/>
+<text x="438" y="144" font-family="JetBrains Mono, Menlo, monospace" font-size="10.5" font-weight="600" fill="white" text-anchor="start">lieux_gares</text>
+<text x="438" y="163" font-family="JetBrains Mono, Menlo, monospace" font-size="8.6" font-weight="400" fill="#5a5a5a" text-anchor="start">uic → gares</text>
+<text x="438" y="176" font-family="JetBrains Mono, Menlo, monospace" font-size="8.6" font-weight="400" fill="#5a5a5a" text-anchor="start">id_lieu → lieux</text>
+<text x="438" y="189" font-family="JetBrains Mono, Menlo, monospace" font-size="8.6" font-weight="400" fill="#5a5a5a" text-anchor="start">distance_m (≤ 5 000)</text>
+<rect x="640" y="10" width="190" height="115" rx="3" fill="white" stroke="#000091"/>
+<rect x="640" y="10" width="190" height="20" rx="3" fill="#000091"/>
+<text x="648" y="24" font-family="JetBrains Mono, Menlo, monospace" font-size="10.5" font-weight="600" fill="white" text-anchor="start">lieux</text>
+<text x="648" y="43" font-family="JetBrains Mono, Menlo, monospace" font-size="8.6" font-weight="400" fill="#5a5a5a" text-anchor="start">id_lieu (clé)</text>
+<text x="648" y="56" font-family="JetBrains Mono, Menlo, monospace" font-size="8.6" font-weight="400" fill="#5a5a5a" text-anchor="start">nom, theme, type_libelle</text>
+<text x="648" y="69" font-family="JetBrains Mono, Menlo, monospace" font-size="8.6" font-weight="400" fill="#5a5a5a" text-anchor="start">types, lat, lon</text>
+<text x="648" y="82" font-family="JetBrains Mono, Menlo, monospace" font-size="8.6" font-weight="400" fill="#5a5a5a" text-anchor="start">adresse, commune</text>
+<text x="648" y="95" font-family="JetBrains Mono, Menlo, monospace" font-size="8.6" font-weight="400" fill="#5a5a5a" text-anchor="start">description, periodes</text>
+<text x="648" y="108" font-family="JetBrains Mono, Menlo, monospace" font-size="8.6" font-weight="400" fill="#5a5a5a" text-anchor="start">site_web, classement</text>
+<text x="648" y="121" font-family="JetBrains Mono, Menlo, monospace" font-size="8.6" font-weight="400" fill="#5a5a5a" text-anchor="start">createur, date_maj, uri</text>
+<rect x="640" y="150" width="190" height="50" rx="3" fill="white" stroke="#c8c8c8"/>
+<rect x="640" y="150" width="190" height="20" rx="3" fill="#f6f6f6"/>
+<text x="648" y="164" font-family="JetBrains Mono, Menlo, monospace" font-size="10.5" font-weight="600" fill="#161616" text-anchor="start">evenements</text>
+<text x="648" y="183" font-family="JetBrains Mono, Menlo, monospace" font-size="8.6" font-weight="400" fill="#5a5a5a" text-anchor="start">id_lieu → lieux</text>
+<text x="648" y="196" font-family="JetBrains Mono, Menlo, monospace" font-size="8.6" font-weight="400" fill="#5a5a5a" text-anchor="start">debut, fin</text>
+<path d="M200,35 L220,47" stroke="#000091" stroke-width="1.1" fill="none"/>
+<path d="M410,60 L430,40" stroke="#000091" stroke-width="1.1" fill="none"/>
+<path d="M525,99 L525,130" stroke="#000091" stroke-width="1.1" fill="none"/>
+<path d="M620,160 L640,60" stroke="#000091" stroke-width="1.1" fill="none"/>
+<path d="M735,125 L735,150" stroke="#000091" stroke-width="1.1" fill="none"/></svg>

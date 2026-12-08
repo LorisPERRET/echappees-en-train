@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Livrable 4 — Déploiement et diffusion</title>
+<link rel="stylesheet" href="style.css">
+<style>
+@page { @bottom-left { content: "SAÉ Open Data · Groupe 2 · Livrable 4"; } }
+html { font-size: 9.6pt; }
+h2 { margin-top: 14px; }
+</style>
+</head>
+<body>
+
+<span class="etiquette">SAÉ OPEN DATA · DÉFI « TOURISME EN TRAIN »</span>
+<h1>Échappées en train : déploiement et diffusion</h1>
+<div class="meta">
+  <span><b>Projet :</b> SAÉ Open Data, livrable 4</span>
+  <span><b>Équipe :</b> groupe 2, ISIMA FISA 3</span>
+  <span><b>Rendu :</b> 18 décembre 2026</span>
+</div>
+
+<h2><span class="n">1</span>Liens</h2>
+<table>
+  <tr><th style="width:30%">Quoi</th><th>Adresse</th></tr>
+  <tr><td><b>Application en ligne</b></td><td><span class="a-completer">https://&lt;nom&gt;.streamlit.app</span></td></tr>
+  <tr><td><b>Réutilisation sur data.gouv.fr</b></td><td><span class="a-completer">https://www.data.gouv.fr/fr/reuses/&lt;identifiant&gt;/</span></td></tr>
+  <tr><td><b>Code source</b></td><td><span class="a-completer">https://github.com/&lt;compte&gt;/echappees-en-train</span></td></tr>
+  <tr><td><b>Base de données publiée</b> (ODbL)</td><td><span class="a-completer">https://github.com/&lt;compte&gt;/echappees-en-train/releases/tag/donnees</span></td></tr>
+  <tr><td>Défi Open Data University</td><td><a href="https://defis.data.gouv.fr/defis/tourisme-en-train">defis.data.gouv.fr/defis/tourisme-en-train</a></td></tr>
+</table>
+
+<h2><span class="n">2</span>Architecture de déploiement</h2>
+<figure>
+  <img class="nu" src="deploiement.svg" alt="Architecture de déploiement : GitHub Actions, dépôt GitHub, Streamlit Community Cloud, data.gouv.fr">
+  <figcaption><b>Figure 1.</b> Le code et la base vivent sur GitHub ; l'application tourne sur Streamlit Community Cloud ; la fiche data.gouv.fr renvoie vers l'application et vers les jeux de données utilisés.</figcaption>
+</figure>
+<p>Nous avons cherché une architecture <b>gratuite, sans serveur à administrer et qui se met à jour seule</b>, car l'équipe ne pourra pas maintenir l'application après la SAÉ.</p>
+<ul>
+  <li><b>Mise à jour des données.</b> Les horaires SNCF couvrent six mois glissants et DATAtourisme est republié chaque jour. Un workflow GitHub Actions reconstruit la base chaque lundi : téléchargement des sept sources, construction (2 s), puis contrôles qualité. Si un contrôle échoue (source modifiée, fichier vide), le workflow s'arrête et l'application continue avec la base de la semaine précédente.</li>
+  <li><b>Publication de la base.</b> La base DuckDB (22 Mo) est jointe à une release GitHub nommée « donnees », avec son fichier de traçabilité <code>manifest.json</code>. Elle n'est pas versionnée dans git, ce qui évite d'alourdir l'historique de 22 Mo par semaine. C'est aussi notre façon de respecter l'ODbL des données SNCF : la base dérivée est publiée, sous la même licence.</li>
+  <li><b>Application.</b> Streamlit Community Cloud déploie <code>app/app.py</code> depuis le dépôt à chaque push. Au démarrage, l'application télécharge la base depuis la release (adresse donnée par le secret <code>ESCAPADES_DB_URL</code>) si elle est absente ou a plus d'un jour ; le remplacement du fichier est atomique. Les dépendances de l'application sont séparées de celles de l'ETL (<code>app/requirements.txt</code> : Streamlit, DuckDB, pandas, Folium), et la version de DuckDB est épinglée à l'identique en CI et en production, le format de fichier en dépendant.</li>
+  <li><b>Performances.</b> Toutes les requêtes répondent en moins de 15 ms et sont mises en cache 24 h ; l'instance gratuite suffit largement pour une base de 22 Mo ouverte en lecture seule.</li>
+</ul>
+
+<h2><span class="n">3</span>Diffusion</h2>
+<ul>
+  <li><b>Réutilisation sur data.gouv.fr</b> (type « Application ») liée aux cinq jeux utilisés : DATAtourisme, horaires SNCF (GTFS), gares de voyageurs, fréquentation en gares et régularité TER. Les producteurs voient ainsi notre réutilisation sur la page de leurs jeux de données. Le texte de la fiche est prêt dans <code>docs/deploiement.md</code>.</li>
+  <li><b>Défi Open Data University</b> : la réutilisation sera signalée à l'équipe du défi « Tourisme en train » pour apparaître parmi les réalisations des étudiants.</li>
+  <li><b>Code ouvert et reproductible</b> : le README donne les trois commandes qui reconstruisent la base, et les scripts d'analyse du livrable 3 régénèrent toutes les figures.</li>
+  <li><b>Accessible sur téléphone</b>, sans compte ni installation : un lien suffit, ce qui correspond à l'usage de Léa (préparer sa sortie la veille, la consulter dans le train).</li>
+</ul>
+
+<h2><span class="n">4</span>Limites et risques</h2>
+<table>
+  <tr><th style="width:30%">Risque</th><th>Parade</th></tr>
+  <tr><td>Une source change de format ou d'adresse</td><td>Les contrôles qualité bloquent la publication ; l'adresse DATAtourisme est résolue par l'API de data.gouv.fr et non codée en dur.</td></tr>
+  <tr><td>L'instance Streamlit gratuite se met en veille après quelques jours sans visite</td><td>Le premier visiteur la réveille en quelques dizaines de secondes ; la base est retéléchargée si nécessaire.</td></tr>
+  <tr><td>Horaires théoriques différents de la réalité (travaux, grèves)</td><td>L'application invite à vérifier sur SNCF Connect avant de réserver et y renvoie directement.</td></tr>
+  <tr><td>Dépendance à des plateformes gratuites</td><td>Aucune donnée propre : tout se reconstruit depuis les sources ouvertes en une minute, sur n'importe quel hébergeur Python.</td></tr>
+</table>
+
+</body>
+</html>
