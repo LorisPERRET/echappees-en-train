@@ -1,6 +1,7 @@
 # Dépendances de l'application seule (Streamlit Community Cloud lit ce fichier, à côté de app.py).
 # duckdb est épinglé : le format de la base doit correspondre à la version qui l'a construite (CI).
 streamlit==1.68.0
+altair==6.4.0
 duckdb==2.0.1
 pandas==3.1.2
 folium==1.0.0

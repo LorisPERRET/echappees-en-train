@@ -123,15 +123,17 @@ def schema() -> str:
 # --------------------------------------------------------------------------- déploiement
 def deploiement() -> str:
     p = []
-    p.append(boite(10, 20, 150, 64, "Sources ouvertes", ["data.sncf.com", "data.gouv.fr", "(7 jeux)"], fond=FOND))
-    p.append(boite(200, 10, 190, 84, "GitHub Actions", ["chaque lundi, 4 h UTC", "download → build → checks", "échec = rien n'est publié"],
+    p.append(boite(10, 20, 150, 64, "Sources ouvertes", ["SNCF, DATAtourisme", "Train Nomade", "Wikimedia Commons"], fond=FOND))
+    p.append(boite(200, 10, 190, 84, "GitHub Actions", ["chaque lundi, 4 h UTC", "données → base → contrôles", "→ analyses → retards → photos", "contrôle en échec = rien de publié"],
                    bord=BLEU, titre_couleur=BLEU))
     p.append(boite(200, 130, 190, 64, "Dépôt GitHub (public)", ["code, scripts, analyses", "release « donnees » :", "escapades.duckdb (ODbL)"],
                    fond="#fffbea", bord=RAIL))
     p.append(boite(430, 130, 190, 64, "Streamlit Community Cloud", ["app/app.py", "télécharge la base (≤ 1 j)", "cache 24 h"],
                    bord=BLEU, titre_couleur=BLEU))
-    p.append(boite(430, 10, 190, 64, "data.gouv.fr", ["fiche de réutilisation", "liée aux 5 jeux de données"], fond=FOND))
+    p.append(boite(430, 10, 190, 64, "data.gouv.fr", ["fiche de réutilisation", "liée aux 6 jeux de données"], fond=FOND))
     p.append(boite(660, 130, 120, 64, "Léa", ["navigateur", "ordinateur ou", "téléphone"], fond=FOND))
+    p.append(boite(10, 130, 150, 64, "GitLab ISIMA", ["dépôt de travail (privé)", "copié vers GitHub"], fond=FOND))
+    p.append(fleche(160, 162, 198, 162))
     p.append(fleche(160, 52, 198, 52))
     p.append(fleche(295, 94, 295, 128))
     p.append(fleche(390, 162, 428, 162))

@@ -7,7 +7,9 @@ et sont faites par un membre de l'équipe.
 ## 1. Publier le code sur GitHub
 
 1. Créer un dépôt **public** (par exemple `echappees-en-train`) sur le compte d'un membre ou d'une organisation d'équipe.
-2. Pousser le dépôt local. La base et les fichiers bruts ne sont pas versionnés (`.gitignore`) : ils sont
+2. Le dépôt de travail est sur le GitLab de l'ISIMA, privé. Streamlit Community Cloud ne déploie que depuis GitHub,
+   et le workflow de l'étape 2 est un workflow GitHub Actions : il faut donc une copie publique sur GitHub.
+3. Pousser le dépôt local. La base et les fichiers bruts ne sont pas versionnés (`.gitignore`) : ils sont
    reconstruits par le workflow.
 
 ## 2. Construire et publier la base (GitHub Actions)
@@ -15,7 +17,7 @@ et sont faites par un membre de l'équipe.
 Le workflow `.github/workflows/donnees.yml` tourne chaque lundi à 4 h UTC et à la demande :
 
 ```text
-download.py → build.py → checks.py → analyses 01 et 02 → profils.py → photos.py → release « donnees » (escapades.duckdb + manifest.json)
+download.py → build.py → checks.py → analyses 01, 02 et 05 → profils.py → photos.py → retards.py → release « donnees » (escapades.duckdb + manifest.json)
 ```
 
 Après le premier push : onglet **Actions** → **Données** → **Run workflow**. Si un contrôle qualité
@@ -63,14 +65,15 @@ Description proposée (Markdown) :
 On choisit sa gare, le jour et l'heure de départ : l'application montre toutes les destinations
 de la région atteignables en train direct, avec l'heure d'arrivée, le nombre de trains dans la journée
 et ce qu'il y a à visiter à pied depuis la gare d'arrivée (musées, patrimoine, nature, randonnées,
-terroir, événements du jour). On choisit ses trains aller et retour et ses visites, et on repart
+terroir, événements du jour), ainsi que le retard moyen du trajet. On choisit ses trains aller et retour et ses visites, et on repart
 avec un programme.
 
 Réalisée par des étudiants de l'ISIMA (Clermont-Ferrand) dans le cadre du défi « Tourisme en train »
 de l'Open Data University.
 
 Données : horaires théoriques SNCF (GTFS), gares de voyageurs, fréquentation en gares et régularité
-mensuelle TER (SNCF, ODbL) ; DATAtourisme, extraction Auvergne-Rhône-Alpes (ADN Tourisme,
+mensuelle TER (SNCF, ODbL) ; retards des trains : Train Nomade (https://trainnomade.fr), d'après
+le temps réel SNCF Voyageurs (ODbL) ; DATAtourisme, extraction Auvergne-Rhône-Alpes (ADN Tourisme,
 Licence Ouverte 2.0) ; photos des communes : Wikidata et Wikimedia Commons
 (auteur et licence de chaque photo indiqués dans l'application). La base dérivée est reconstruite chaque semaine et publiée sous ODbL.
 
@@ -83,7 +86,8 @@ Jeux de données à associer (champ « Jeux de données utilisés ») :
 - Horaires des lignes TER, TGV et Intercités SNCF (GTFS) ;
 - Gares de voyageurs ;
 - Fréquentation en gares ;
-- Régularité mensuelle TER.
+- Régularité mensuelle TER ;
+- Retards observés des trains SNCF, train par train et arrêt par arrêt (Train Nomade).
 
 ## Licences
 

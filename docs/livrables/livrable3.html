@@ -8,47 +8,248 @@
 </head>
 <body>
 
-<span class="etiquette">SAÉ OPEN DATA · DÉFI « TOURISME EN TRAIN »</span>
-<h1>Échappées en train : analyse de données avancée</h1>
-<p class="sous-titre">Trois questions posées aux données pour aider Léa à choisir sa sortie, et la région à faire connaître ses destinations accessibles en train.</p>
+<span class="etiquette">SAÉ OPEN DATA · DÉFI « TOURISME EN TRAIN »</span>
+<h1>Échappées en train : analyse de données avancée</h1>
+<p class="sous-titre">Décrire les gares de la région, les regrouper en profils types, puis apprendre à proposer des destinations et des événements.</p>
 <div class="meta">
-  <span><b>Projet :</b> SAÉ Open Data, livrable 3</span>
-  <span><b>Équipe :</b> groupe 2, ISIMA FISA 3</span>
-  <span><b>Rendu :</b> 18 décembre 2026</span>
-  <span><b>Code :</b> <code>analysis/01_typologie.py</code>, <code>02_pepites.py</code>, <code>03_regularite.py</code></span>
+  <span><b>Projet :</b> SAÉ Open Data, livrable 3</span>
+  <span><b>Équipe :</b> groupe 2, ISIMA FISA 3</span>
+  <span><b>Rendu :</b> 18 décembre 2026</span>
+  <span><b>Code :</b> dossier <code>analysis/</code></span>
 </div>
 
-<h2><span class="n">1</span>Questions et données</h2>
-<p>Le livrable 2 décrit comment nous rassemblons horaires, gares et lieux touristiques dans une base unique. Ce livrable exploite cette base pour répondre à trois questions, chacune liée à une décision concrète, dans l'application ou pour le défi.</p>
-<table>
-  <tr><th style="width:30%">Question</th><th style="width:24%">Méthode</th><th>À quoi sert la réponse</th></tr>
-  <tr><td><b>A.</b> Quels grands types de destinations trouve-t-on autour des gares de la région ?</td><td>Classification non supervisée (k-means, contrôle par CAH), ACP</td><td>Donner à chaque gare un profil lisible (« Montagne et activités », « Patrimoine et villes historiques »…) pour guider Léa quand elle ne connaît pas le nom de la destination.</td></tr>
-  <tr><td><b>B.</b> Quelles gares sont bien dotées et bien desservies, mais nettement moins fréquentées qu'on ne l'attendrait ?</td><td>Régression supervisée (Ridge, forêt aléatoire, gradient boosting), validation croisée spatiale</td><td>Répondre à l'objectif du défi : repérer des destinations méconnues accessibles en train, à mettre en avant.</td></tr>
-  <tr><td><b>C.</b> Peut-on dire à Léa à quel point son TER risque d'être en retard selon le mois de sa sortie ?</td><td>Série temporelle : profil saisonnier, détection de chocs, prévision évaluée en origine glissante</td><td>Décider si un indicateur de fiabilité a sa place dans l'application, et sous quelle forme.</td></tr>
-</table>
-
-<h3>La table d'analyse</h3>
-<p>Les questions A et B portent sur les gares. Le module <code>analysis/features.py</code> construit une ligne par gare d'Auvergne-Rhône-Alpes ayant au moins un départ (327 gares après fusion des quelques gares qui portent deux codes UIC, comme Saint-Gervais-Le Fayet). Toutes les variables sont calculées à partir de la base du livrable 2 :</p>
+<h2><span class="n">1</span>Le projet, les données, la démarche</h2>
+<p><b>Objectif.</b> Échappées en train est une application pour Léa, étudiante à Lyon, sans voiture. Elle indique sa gare et un jour ; l'application lui montre où aller en train direct en Auvergne-Rhône-Alpes et quoi y faire. Le défi « Tourisme en train » demande aussi de faire connaître des destinations moins fréquentées. L'analyse de données doit donc aider Léa à <b>choisir une destination</b> et <b>une chose à y faire</b>.</p>
+<p><b>Données.</b> Quatre jeux ouverts, réunis dans une base unique (livrable 2) : les horaires SNCF (GTFS, décembre 2026 à mai 2027), les gares et leur fréquentation 2025, les lieux et événements saisis par les offices de tourisme (DATAtourisme), et la régularité mensuelle des TER. Nous travaillons sur deux tables :</p>
 <ul>
-  <li><b>Offre touristique</b> : nombre de lieux de chacun des sept thèmes de visite (musées, patrimoine, nature, randonnées, activités, terroir, événements) à moins de 1,5 km (« à pied ») et de 5 km ; hébergements et restaurants à 5 km, qui mesurent surtout la densité urbaine.</li>
-  <li><b>Desserte</b>, un samedi type hors vacances (16 janvier 2027) : nombre de trains au départ, nombre de destinations directes, temps de trajet le plus court depuis l'un des quatre pôles régionaux (Lyon Part-Dieu, Grenoble, Clermont-Ferrand, Saint-Étienne Châteaucreux), et indicateur « pas de train direct depuis un pôle ».</li>
-  <li><b>Fréquentation</b> : voyageurs en 2025 (cible de la question B uniquement).</li>
+  <li>la <b>table des gares</b> : 327 gares de la région ayant au moins un train, décrites par leur offre touristique (nombre de lieux de sept thèmes, à pied c'est-à-dire à 1,5 km, et à 5 km), leur desserte un samedi type (trains, destinations directes, temps depuis le plus proche de quatre pôles : Lyon, Grenoble, Clermont-Ferrand, Saint-Étienne) et leur nombre de voyageurs en 2025 ;</li>
+  <li>la <b>table des événements</b> : 3 067 événements, avec leur titre, leur description, leurs dates et leur type publié.</li>
 </ul>
-<p>La question C porte sur la table <code>regularite_ter</code> : 166 mois de janvier 2013 à octobre 2026. Avant la fusion des régions en 2016, nous additionnons les trains des régions Auvergne et Rhône-Alpes avant de recalculer le taux, plutôt que de moyenner deux taux.</p>
-<div class="encadre"><p><b>Reproductibilité.</b> Chaque analyse est un script autonome qui lit la base en lecture seule, fixe ses graines aléatoires (42) et écrit ses figures dans <code>docs/figures/</code> et ses résultats chiffrés dans <code>docs/resultats/*.json</code>. Tous les chiffres de ce document viennent de ces fichiers. Les trois scripts tournent en un peu plus d'une minute.</p></div>
+<table>
+  <tr><th style="width:23%">Étape</th><th style="width:38%">Question</th><th>Outils et algorithmes</th></tr>
+  <tr><td>Pré-traitement (2)</td><td>Les données sont-elles utilisables telles quelles ?</td><td>Dédoublonnage, réparation des accents, lecture des jours de marché, log, parts, standardisation</td></tr>
+  <tr><td>Analyse univariée (3)</td><td>À quoi ressemble chaque variable ?</td><td>Statistiques descriptives, histogrammes, règle de Tukey, test de Shapiro-Wilk</td></tr>
+  <tr><td>Analyse bivariée (4)</td><td>Qu'est-ce qui va avec quoi ?</td><td>Spearman avec correction de Holm, régression simple, corrélation partielle, Kruskal-Wallis, χ² par permutation</td></tr>
+  <tr><td>Classification automatique (5)</td><td>Quels profils types de gares ?</td><td>k-means, classification ascendante hiérarchique (CAH), ACP</td></tr>
+  <tr><td>Apprentissage : gares (6)</td><td>Quelles gares mériteraient plus de visiteurs ?</td><td>Ridge, forêt aléatoire, gradient boosting</td></tr>
+  <tr><td>Apprentissage : événements (7)</td><td>Quels événements proposer à quel profil ?</td><td>TF-IDF, régression logistique, SVM, Bayes naïf</td></tr>
+</table>
+<p><b>Outils.</b> Python, avec pandas, SciPy pour les tests, scikit-learn pour l'apprentissage et matplotlib pour les figures. Chaque étape est un script qui relit la base et fixe ses tirages aléatoires (graine 42) ; tous les chiffres de ce document viennent des fichiers <code>docs/resultats/*.json</code> qu'ils écrivent.</p>
 
-<h2><span class="n">2</span>A. Typologie touristique des gares</h2>
-<h3>Méthode : séparer le volume de la composition</h3>
-<p>Une première version classait les gares sur le logarithme des comptages bruts par thème. Elle était faible (silhouette 0,20) et surtout peu utile : les classes reproduisaient le volume d'offre (« grandes villes », « villes moyennes », « petites gares »), que la taille des cercles de la carte montre déjà. Nous avons donc procédé en deux niveaux :</p>
-<ol>
-  <li><b>Volume.</b> Les 82 gares qui ont moins de 15 lieux à visiter à 5 km forment directement le profil « Offre limitée » : la composition d'une offre de trois lieux n'a pas de sens statistique.</li>
-  <li><b>Composition.</b> Pour les 245 autres, chaque variable est la <b>part</b> d'un thème dans l'offre à 5 km (les sept parts somment à 1). Les parts sont standardisées puis classées par k-means (50 initialisations).</li>
-</ol>
-<p>Le nombre de classes k est choisi entre 2 et 8 avec quatre critères (figure 1) : inertie intra-classe, silhouette, indice de Davies-Bouldin et <b>stabilité</b>. La stabilité est l'indice de Rand ajusté (ARI) moyen entre la partition de référence et celles obtenues sur 50 rééchantillonnages bootstrap : une typologie qui change à chaque tirage ne peut pas servir d'étiquette dans une application. Nous retenons le k de meilleure silhouette parmi ceux dont la stabilité dépasse 0,65.</p>
+<h2><span class="n">2</span>Pré-traitement</h2>
+<table>
+  <tr><th style="width:19%">Problème</th><th style="width:43%">Ce que nous avons fait</th><th>Effet</th></tr>
+  <tr><td><b>Doublons</b></td><td>Même identifiant, puis même nom au même endroit (10 m près) : on garde la fiche la plus récente.</td><td>59 231 → 54 499 lieux.</td></tr>
+  <tr><td><b>Accents perdus</b></td><td>20 % des fiches ont un nom de commune abîmé à la source (« Montlu��on »). On cherche le même mot, intact, dans les titres, adresses et descriptions.</td><td>11 956 fiches réparées. Sur 10 000 mots abîmés exprès, 98 % sont retrouvés ; quelques noms rares restent faux (« Chétonnay » pour Châtonnay).</td></tr>
+  <tr><td><b>Marchés « permanents »</b></td><td>Beaucoup de marchés sont publiés du 1<sup>er</sup> janvier au 31 décembre, donc affichés tous les jours. On lit le jour de la semaine dans le texte (« le jeudi matin »).</td><td>482 événements datés, 714 marchés sans jour indiqué, retirés de l'affichage par jour. Le samedi 12 décembre, on passe de 1 789 événements affichés à 731.</td></tr>
+  <tr><td><b>Valeurs manquantes</b></td><td>121 gares sans train direct depuis un pôle : temps fixé à 4 h, plus une variable indicatrice. Une gare sans fréquentation : écartée de la partie 6.</td><td>Aucune autre variable incomplète.</td></tr>
+  <tr><td><b>Valeurs aberrantes</b></td><td>Règle de Tukey : 43 gares sur 326 sont « aberrantes » en nombre de voyageurs (Lyon Part-Dieu : 47 millions). Elles sont vraies : nous les gardons et passons au logarithme.</td><td>7 gares hors norme après passage au log, toutes conservées.</td></tr>
+  <tr><td><b>Normalisation</b></td><td>log(1 + x) pour les comptages ; parts de chaque thème (somme 1) puis centrage-réduction pour la classification ; centrage-réduction pour la régression Ridge.</td><td>Aucune variable ne domine par sa seule échelle. Les forêts n'en ont pas besoin.</td></tr>
+</table>
+<p>Le deuxième et le troisième point n'avaient pas été vus au livrable 2. Le défaut des marchés était le plus gênant : sur l'application, plus de la moitié des « événements du jour » n'avaient pas forcément lieu ce jour-là.</p>
+
+<h2><span class="n">3</span>Analyse univariée</h2>
+<p>Nous décrivons chaque variable seule, pour choisir ensuite des méthodes adaptées à sa forme.</p>
+<table>
+  <tr><th>Variable</th><th class="n">Moyenne</th><th class="n">Médiane</th><th class="n">Q1 – Q3</th><th class="n">Maximum</th><th class="n">Asymétrie</th><th class="n">… après log</th><th class="n">Hors norme (Tukey)</th></tr>
+  <tr><td>Voyageurs 2025</td><td class="n">603 344</td><td class="n">104 778</td><td class="n">22 222 – 356 784</td><td class="n">47 278 206</td><td class="n">14,1</td><td class="n">−0,5</td><td class="n">43</td></tr>
+  <tr><td>Lieux à visiter à 5 km</td><td class="n">45,2</td><td class="n">27</td><td class="n">14,5 – 50</td><td class="n">304</td><td class="n">2,7</td><td class="n">0,2</td><td class="n">38</td></tr>
+  <tr><td>Lieux à visiter à pied</td><td class="n">12,2</td><td class="n">5</td><td class="n">2 – 11</td><td class="n">168</td><td class="n">3,7</td><td class="n">0,6</td><td class="n">39</td></tr>
+  <tr><td>Trains le samedi</td><td class="n">24,8</td><td class="n">20</td><td class="n">8 – 34</td><td class="n">213</td><td class="n">2,7</td><td class="n">−0,9</td><td class="n">10</td></tr>
+  <tr><td>Minutes depuis un pôle</td><td class="n">47,0</td><td class="n">35,5</td><td class="n">18 – 63</td><td class="n">230</td><td class="n">1,7</td><td class="n">−1,0</td><td class="n">10</td></tr>
+</table>
+<figure>
+  <img class="nu" style="max-height:66mm" src="../figures/explo_distributions.png" alt="Histogrammes de quatre variables, bruts et après logarithme">
+  <figcaption><b>Figure 1.</b> Quatre variables, en valeurs brutes (en haut) et après logarithme (en bas). Trait jaune : la médiane.</figcaption>
+</figure>
+<p><b>Ce qu'on en retient.</b> Toutes les variables sont étirées vers la droite : beaucoup de petites gares, quelques très grandes. Pour les voyageurs, la moyenne vaut près de six fois la médiane ; elle décrit Lyon, pas une gare ordinaire. Le test de Shapiro-Wilk rejette la normalité partout, même après logarithme. D'où deux choix : travailler en log et utiliser des <b>tests de rangs</b>, qui ne supposent pas la normalité. À noter aussi : 24 gares n'ont aucun lieu à visiter à pied, et 14 aucun train le samedi type.</p>
+
+<h2><span class="n">4</span>Analyse bivariée</h2>
+<h3>Deux variables quantitatives : corrélations de Spearman</h3>
+<div class="trois-un" style="grid-template-columns:1.25fr 1fr">
+  <figure style="margin-top:0">
+    <img class="nu" src="../figures/explo_correlations.png" alt="Matrice des corrélations de Spearman">
+    <figcaption><b>Figure 2.</b> Corrélations de rangs entre les huit variables. Bleu : elles montent ensemble ; orangé : l'une monte quand l'autre baisse.</figcaption>
+  </figure>
+  <div>
+    <p>Avec 28 paires testées, une ou deux paraîtraient liées par hasard. Nous corrigeons donc les seuils par la méthode de Holm : <b>24 paires sur 28</b> restent significatives à 5 %.</p>
+    <p>Deux blocs apparaissent : l'<b>offre sur place</b> (lieux, hébergements, restaurants : ρ de 0,48 à 0,81) et la <b>desserte</b> (trains, destinations : 0,72). Les lieux et les restaurants vont ensemble parce qu'ils mesurent tous deux la taille de la ville.</p>
+    <p>La fréquentation est surtout liée aux <b>trains</b> (0,70), bien moins aux <b>lieux à visiter</b> (0,23).</p>
+  </div>
+</div>
+<figure>
+  <img class="nu" style="max-height:60mm" src="../figures/explo_nuages.png" alt="Voyageurs selon les trains et selon les lieux à visiter">
+  <figcaption><b>Figure 3.</b> Voyageurs en 2025 selon le nombre de trains (à gauche) et le nombre de lieux à visiter (à droite), échelles logarithmiques. Le nombre de trains explique 46 % de la variance, le nombre de lieux 5 %.</figcaption>
+</figure>
+<p>Et à desserte égale ? La corrélation partielle entre voyageurs et lieux, une fois retiré l'effet des trains, est de <b>−0,13</b> (p = 0,02) : les gares bien entourées ne reçoivent pas plus de monde que les autres. Il y a donc des lieux à visiter que les voyageurs n'utilisent pas, ce qui donne son sens à l'application.</p>
+
+<h3>Une variable qualitative, une quantitative : Kruskal-Wallis</h3>
+<p>Les profils sont ceux de la partie 5. Nous ne testons que des variables qui n'ont <b>pas</b> servi à les construire : les comparer sur leur propre recette serait circulaire. ε² se lit comme une part de variance expliquée.</p>
+<div class="deux">
+  <table>
+    <tr><th>Variable</th><th>Selon</th><th class="n">H</th><th class="n">p</th><th class="n">ε²</th></tr>
+    <tr><td>Voyageurs 2025</td><td>profil</td><td class="n">43,3</td><td class="n">&lt; 0,001</td><td class="n">0,13</td></tr>
+    <tr><td>Trains le samedi</td><td>profil</td><td class="n">62,3</td><td class="n">&lt; 0,001</td><td class="n">0,19</td></tr>
+    <tr><td>Minutes depuis un pôle</td><td>profil</td><td class="n">48,3</td><td class="n">&lt; 0,001</td><td class="n">0,24</td></tr>
+    <tr><td>Lieux à 5 km</td><td>département</td><td class="n">90,0</td><td class="n">&lt; 0,001</td><td class="n">0,28</td></tr>
+    <tr><td>Voyageurs 2025</td><td>département</td><td class="n">57,7</td><td class="n">&lt; 0,001</td><td class="n">0,18</td></tr>
+  </table>
+  <figure style="margin-top:0">
+    <img class="nu" src="../figures/explo_profils.png" alt="Voyageurs par profil de gare">
+    <figcaption><b>Figure 4.</b> Voyageurs en 2025 selon le profil (effectif entre parenthèses). Les gares de randonnée sont parmi les moins fréquentées.</figcaption>
+  </figure>
+</div>
+<h3>Deux variables qualitatives : χ² entre profil et département</h3>
+<p>Le profil dépend nettement du département (V de Cramér = 0,33). Comme 78 % des cases du tableau attendent moins de 5 gares, la loi du χ² n'est pas fiable : nous avons mélangé 2 000 fois les étiquettes, sans jamais retrouver un lien aussi fort (p ≈ 0,0005). <b>Réserve</b> commune à ces tests : deux gares voisines se ressemblent et partagent les mêmes lieux ; elles ne sont pas indépendantes, donc les p-valeurs sont optimistes. Nous nous fions surtout à la taille des effets.</p>
+
+<h2><span class="n">5</span>Classification automatique : les profils types de gares</h2>
+<p><b>But.</b> Donner à chaque gare un profil lisible (« Randonnée », « Métropole culturelle »…) pour guider Léa quand elle ne connaît pas le nom de la destination.</p>
+<p><b>Premier essai, abandonné.</b> Classer les gares sur le log des comptages par thème donnait des classes faibles (silhouette 0,20) et peu utiles : « grandes villes », « villes moyennes », « petites gares ». Nous avons alors séparé le volume de la composition : les 82 gares de moins de 15 lieux forment le profil « Offre limitée » ; les 245 autres sont classées sur la <b>part</b> de chaque thème, standardisée.</p>
+<p><b>Algorithme et réglage.</b> k-means, 50 départs. Nous testons k de 2 à 8 avec la silhouette (classes bien séparées ?), l'indice de Davies-Bouldin (classes compactes ?) et la <b>stabilité</b> : l'accord moyen (indice de Rand ajusté, ARI) entre la partition et celles obtenues sur 50 rééchantillonnages. Nous retenons la meilleure silhouette parmi les k de stabilité supérieure à 0,65 : <b>k = 7</b> (valeurs en annexe A).</p>
 <figure>
   <img class="nu" src="../figures/typo_choix_k.png" alt="Critères de choix du nombre de classes">
-  <figcaption><b>Figure 1.</b> Critères de choix de k. k = 7 maximise la silhouette (0,244) et minimise Davies-Bouldin (1,22) tout en restant stable (ARI bootstrap 0,69). k = 3 et k = 5, instables (ARI 0,55 et 0,57), sont écartés.</figcaption>
+  <figcaption><b>Figure 5.</b> Critères de choix de k. k = 3 et k = 5, instables (ARI 0,55 et 0,57), sont écartés.</figcaption>
 </figure>
+<figure>
+  <img class="nu" style="max-height:72mm" src="../figures/typo_centres.png" alt="Composition moyenne de l'offre par profil">
+  <figcaption><b>Figure 6.</b> Part moyenne de chaque thème par profil ; la couleur donne l'écart à la moyenne des gares, en écarts-types. Le thème dominant a donné son nom à chaque profil.</figcaption>
+</figure>
+<table>
+  <tr><th>Profil</th><th class="n">Gares</th><th>Signature</th><th class="n">Lieux à 5 km (méd.)</th><th>Exemples</th></tr>
+  <tr><td>Animation et événements</td><td class="n">61</td><td>41 % d'événements</td><td class="n">44</td><td>Valence, Romans, Vichy</td></tr>
+  <tr><td>Patrimoine et villes historiques</td><td class="n">42</td><td>32 % de patrimoine</td><td class="n">28</td><td>Annecy, Thonon-les-Bains, Brioude</td></tr>
+  <tr><td>Randonnée</td><td class="n">38</td><td>35 % de randonnées</td><td class="n">41</td><td>Servoz, Les Houches, Moûtiers</td></tr>
+  <tr><td>Terroir et savoir-faire</td><td class="n">34</td><td>37 % de terroir</td><td class="n">32</td><td>Belleville, Pierrelatte, Langeac</td></tr>
+  <tr><td>Métropole culturelle</td><td class="n">29</td><td>24 % de musées, 27 % d'événements</td><td class="n">81</td><td>gares lyonnaises</td></tr>
+  <tr><td>Montagne et activités</td><td class="n">25</td><td>55 % d'activités</td><td class="n">38</td><td>Le Fayet, Sallanches, Aime-La Plagne</td></tr>
+  <tr><td>Villes vertes (parcs, culture)</td><td class="n">16</td><td>31 % de nature, 30 % d'événements</td><td class="n">59</td><td>gares stéphanoises, Tassin</td></tr>
+  <tr><td>Offre limitée</td><td class="n">82</td><td>moins de 15 lieux à 5 km</td><td class="n">—</td><td>Tarare, Bonneville, Vonnas</td></tr>
+</table>
+<figure>
+  <img class="nu" style="max-height:84mm" src="../figures/typo_carte.png" alt="Carte des profils touristiques des gares">
+  <figcaption><b>Figure 7.</b> Carte des profils (taille : lieux à visiter à pied). L'algorithme ne connaît pas les coordonnées ; il retrouve pourtant la montagne en Haute-Savoie et en Tarentaise, le terroir dans la vallée du Rhône et le Beaujolais.</figcaption>
+</figure>
+<p><b>Validation.</b> La carte est une vérification extérieure. Une CAH de Ward avec le même k s'accorde moyennement (ARI 0,41) : les grands groupes se retrouvent, pas les gares frontières. La silhouette de 0,24 indique des classes qui se chevauchent : ce sont des <b>tendances dominantes</b>, pas des catégories étanches. L'ACP (annexe A) montre le même continuum.</p>
+
+
+<h2><span class="n">6</span>Apprentissage : les gares qui mériteraient plus de visiteurs</h2>
+<p><b>But et méthode.</b> Apprendre la fréquentation <i>normale</i> d'une gare selon sa desserte et son offre (15 variables), puis repérer les gares bien moins fréquentées que leurs semblables. L'information recherchée n'est pas la prévision mais son <b>résidu</b>. La cible est le log<sub>10</sub> des voyageurs 2025. Nous excluons le segment SNCF (A, B, C), défini à partir de la fréquentation : il donnerait la réponse au modèle.</p>
+<p><b>Réglage et évaluation.</b> Ridge (pénalité choisie par validation croisée), forêt aléatoire (500 arbres, au moins 3 gares par feuille), gradient boosting (300 itérations, régularisé). Deux validations : 5 × 5 plis aléatoires, puis par département entier, plus sévère, car une gare voisine dans l'échantillon d'apprentissage aide trop le modèle.</p>
+<table>
+  <tr><th>Modèle</th><th class="n">R² (5 × 5 plis)</th><th class="n">R² par département</th><th class="n">Erreur absolue moyenne (log)</th><th class="n">Facteur d'erreur typique</th></tr>
+  <tr><td>Moyenne (référence)</td><td class="n">−0,01</td><td class="n">−0,37</td><td class="n">0,73</td><td class="n">× 5,4</td></tr>
+  <tr><td>Ridge</td><td class="n">0,56 ± 0,06</td><td class="n">0,29</td><td class="n">0,47</td><td class="n">× 2,9</td></tr>
+  <tr class="retenu"><td>Forêt aléatoire</td><td class="n">0,62 ± 0,06</td><td class="n">0,30</td><td class="n">0,42</td><td class="n">× 2,6</td></tr>
+  <tr><td>Gradient boosting</td><td class="n">0,62 ± 0,10</td><td class="n">0,14</td><td class="n">0,42</td><td class="n">× 2,6</td></tr>
+</table>
+
+<p>À moins de 0,02 de R² du meilleur, nous gardons le modèle qui résiste le mieux au changement de département : la <b>forêt aléatoire</b>. Elle confirme l'analyse bivariée : mélanger au hasard le nombre de trains fait perdre 0,56 de R², un thème touristique 0,03 au plus (annexe B). Ce n'est pas une preuve de cause : l'offre de trains suit elle-même la fréquentation passée.</p>
+<p><b>Résultat.</b> Une « pépite » a au moins 10 lieux à pied, plus de 15 km la séparant d'un pôle, au moins 6 trains le samedi, et reçoit moitié moins de voyageurs que prévu (par un modèle qui ne l'a pas vue). Dix gares passent ces filtres.</p>
+<table>
+  <tr><th>Gare</th><th>Profil</th><th class="n">Voyageurs 2025</th><th class="n">Prévus</th><th class="n">Lieux à pied</th><th class="n">Trains samedi</th><th>Lecture</th></tr>
+  <tr><td>Donzère</td><td>Patrimoine</td><td class="n">52 686</td><td class="n">237 681</td><td class="n">18</td><td class="n">21</td><td rowspan="6">Pépites crédibles : bourgs patrimoniaux et stations du Cantal, de la Drôme et de Tarentaise, bien desservis, peu fréquentés.</td></tr>
+  <tr><td>Vic-sur-Cère</td><td>Patrimoine</td><td class="n">15 437</td><td class="n">51 981</td><td class="n">11</td><td class="n">13</td></tr>
+  <tr><td>Le Lioran</td><td>Montagne</td><td class="n">19 150</td><td class="n">51 526</td><td class="n">14</td><td class="n">13</td></tr>
+  <tr><td>Murat</td><td>Montagne</td><td class="n">23 356</td><td class="n">62 658</td><td class="n">13</td><td class="n">13</td></tr>
+  <tr><td>Livron-sur-Drôme</td><td>Terroir</td><td class="n">170 816</td><td class="n">437 140</td><td class="n">10</td><td class="n">28</td></tr>
+  <tr><td>Aime - La Plagne</td><td>Montagne</td><td class="n">139 726</td><td class="n">340 731</td><td class="n">17</td><td class="n">41</td></tr>
+  <tr><td>Romans - Bourg-de-Péage</td><td>Événements</td><td class="n">498 249</td><td class="n">999 594</td><td class="n">114</td><td class="n">36</td><td>Limite (rapport 0,50) ; ville moyenne très active.</td></tr>
+  <tr><td>Viaduc Sainte-Marie</td><td>Randonnée</td><td class="n">2 768</td><td class="n">27 743</td><td class="n">40</td><td class="n">29</td><td rowspan="3">Artefact probable : haltes de la vallée de Chamonix, très proches les unes des autres, qui se partagent les voyageurs.</td></tr>
+  <tr><td>Les Moussoux</td><td>Événements</td><td class="n">6 223</td><td class="n">53 515</td><td class="n">71</td><td class="n">39</td></tr>
+  <tr><td>Les Tines</td><td>Événements</td><td class="n">8 156</td><td class="n">20 709</td><td class="n">10</td><td class="n">39</td></tr>
+</table>
+
+<figure>
+  <img class="nu" style="max-height:64mm" src="../figures/pepites_prevu_observe.png" alt="Fréquentation prévue et observée">
+  <figcaption><b>Figure 8.</b> Voyageurs prévus et observés. Trait plein : prévu = observé ; tirets : deux fois moins que prévu.</figcaption>
+</figure>
+
+<h2><span class="n">7</span>Apprentissage : proposer des événements selon le profil du visiteur</h2>
+<h3>Le problème : des types publiés trop vagues</h3>
+<p>Pour proposer un concert à l'un et un loto à l'autre, il faut savoir de quoi il s'agit. Or 830 événements sur 3 067 (27 %) n'ont qu'un type générique, souvent faux : « Événement sportif » recouvre un atelier d'aquarelle, une séance de cinéma ou un karaoké. Nous entraînons donc un modèle à <b>lire le titre et la description</b> pour reconnaître huit catégories.</p>
+<h3>Méthode</h3>
+<ul>
+  <li><b>Étiquettes d'entraînement</b> : 2 192 événements dont le type publié est précis (marché, concert, exposition…), 453 étiquetés par des règles de mots-clés (« atelier », « réveillon »…), et 160 annotés en lisant leur texte, comptés trois fois car plus sûrs.</li>
+  <li><b>Test</b> : 120 autres événements génériques, annotés un à un, distincts des 160 premiers, seuls à avoir servi à régler les mots-clés. Ni eux, ni leurs homonymes (même titre, comme « Marché hebdomadaire ») ne servent à l'entraînement.</li>
+  <li><b>Représentation</b> : TF-IDF sur les mots, les paires de mots et les morceaux de 3 à 5 lettres, qui rapprochent « atelier » et « ateliers ». Le titre compte double.</li>
+  <li><b>Algorithmes</b> : régression logistique, SVM linéaire, Bayes naïf : les plus simples qui marchent sur des textes courts. Les classes sont repondérées, car près d'un événement sur deux est un marché.</li>
+</ul>
+<table>
+  <tr><th>Méthode, testée sur 120 événements</th><th class="n">Exactitude</th><th class="n">Intervalle à 95 %</th><th class="n">F1 macro</th></tr>
+  <tr><td>Toujours répondre la catégorie la plus fréquente</td><td class="n">0,29</td><td class="n">0,21 – 0,37</td><td class="n">0,06</td></tr>
+  <tr><td>Régression logistique, types publiés seuls</td><td class="n">0,34</td><td class="n">0,26 – 0,42</td><td class="n">0,28</td></tr>
+  <tr><td>Règles de mots-clés, sans apprentissage</td><td class="n">0,70</td><td class="n">0,62 – 0,78</td><td class="n">0,61</td></tr>
+  <tr><td>Régression logistique, types + règles</td><td class="n">0,70</td><td class="n">0,62 – 0,78</td><td class="n">0,58</td></tr>
+  <tr class="retenu"><td>Régression logistique, types + règles + annotations</td><td class="n">0,72</td><td class="n">0,64 – 0,80</td><td class="n">0,59</td></tr>
+  <tr><td>SVM linéaire, mêmes données</td><td class="n">0,72</td><td class="n">0,65 – 0,81</td><td class="n">0,61</td></tr>
+  <tr><td>Bayes naïf, mêmes données</td><td class="n">0,75</td><td class="n">0,68 – 0,82</td><td class="n">0,63</td></tr>
+</table>
+<div class="deux">
+  <figure style="margin-top:0">
+    <img class="nu" src="../figures/evenements-confusion.png" alt="Matrice de confusion du classifieur d'événements">
+    <figcaption><b>Figure 9.</b> Matrice de confusion du modèle retenu. La diagonale compte les bonnes réponses.</figcaption>
+  </figure>
+  <div>
+    <p><b>Lecture.</b> Le modèle a raison presque trois fois sur quatre, mais <b>ne fait pas clairement mieux que nos règles</b> : les intervalles se recouvrent largement, entre algorithmes aussi. Nous avions choisi la régression logistique d'avance et la gardons : changer parce que Bayes naïf gagne 3 points sur 120 cas reviendrait à régler le modèle sur le test.</p>
+    <p>L'enseignement est ailleurs : avec les types publiés seuls, le modèle échoue (0,34), car il n'a jamais vu d'atelier ni de loto. <b>Ce sont les étiquettes qui manquaient, pas l'algorithme.</b></p>
+    <p>Il reconnaît bien les ateliers (F1 0,86), les fêtes (0,81) et les jeux (0,75) ; jamais les six annonces hors sujet (dépistage, collecte de jouets).</p>
+  </div>
+</div>
+<h3>Des catégories aux propositions</h3>
+<p>Cinq profils types de visiteurs reçoivent chacun des catégories, rangées par ordre de préférence. L'application filtre les événements du jour autour de la gare, puis les trie par catégorie et par distance.</p>
+<table>
+  <tr><th>Profil</th><th>Catégories proposées</th><th class="n">Événements</th></tr>
+  <tr><td>Curieux de culture</td><td>Spectacles, concerts, cinéma ; visites et expositions</td><td class="n">837</td></tr>
+  <tr><td>Amateur de terroir</td><td>Marchés et brocantes ; fêtes, repas, soirées</td><td class="n">1 560</td></tr>
+  <tr><td>En famille</td><td>Jeux et animations ; ateliers ; spectacles</td><td class="n">1 161</td></tr>
+  <tr><td>Sportif, nature</td><td>Sport et plein air</td><td class="n">96</td></tr>
+  <tr><td>Entre amis</td><td>Fêtes, repas, soirées ; spectacles ; marchés</td><td class="n">2 168</td></tr>
+</table>
+<p>Ce tableau est <b>notre choix, pas un résultat</b> : aucune donnée ouverte ne dit qui assiste à quoi, donc rien ne permettait d'apprendre ces préférences.</p>
+
+<h2><span class="n">8</span>Discussion</h2>
+<h3>Résultat final</h3>
+<p>Les résultats sont dans l'application. Un traitement automatique, prêt à être mis en ligne, les recalculera chaque semaine avec la base.</p>
+<table>
+  <tr><th style="width:21%">Analyse</th><th>Ce que nous avons appris</th><th style="width:34%">Ce que Léa voit</th></tr>
+  <tr><td>Classification (5)</td><td>Sept profils cohérents sur la carte, plus « Offre limitée ».</td><td>Le profil et la couleur de chaque affiche.</td></tr>
+  <tr><td>Pépites (6)</td><td>La fréquentation suit les trains, pas les lieux à visiter.</td><td>Le badge « À découvrir » et son explication chiffrée.</td></tr>
+  <tr><td>Événements (7)</td><td>Le texte se classe correctement 7 fois sur 10 ; les bonnes étiquettes comptent plus que l'algorithme.</td><td>« Tu cherches plutôt… » : des événements selon cinq profils.</td></tr>
+  <tr><td>Ponctualité (annexe C)</td><td>90 % de TER à l'heure ; novembre est le moins bon mois.</td><td>La page « Analyses », avec les graphiques interactifs.</td></tr>
+</table>
+<figure>
+  <img style="max-height:64mm" src="../captures/07_analyses.png" alt="Page Analyses de l'application">
+  <figcaption><b>Figure 10.</b> La page « Analyses » de l'application : le profil choisi ressort sur la carte, avec ce qu'on trouve autour de ses gares.</figcaption>
+</figure>
+<h3>Problèmes rencontrés</h3>
+<ul>
+  <li><b>Des profils qui ne disaient rien.</b> La première classification ne retrouvait que la taille des villes : il a fallu passer aux parts.</li>
+  <li><b>De fausses pépites.</b> Des haltes de banlieue « empruntaient » les lieux de la grande ville ; d'où les conditions sur la distance à un pôle et les lieux à pied.</li>
+  <li><b>Aucune étiquette fiable pour les événements.</b> Nous avons dû écrire des règles et annoter 280 annonces.</li>
+  <li><b>Une conclusion trop rapide.</b> La SNCF ne publie pas de retard par ligne, et nous l'avions cru introuvable. Un autre producteur l'archive depuis octobre 2026 : l'application affiche maintenant le retard moyen de chaque trajet (annexe C).</li>
+</ul>
+<h3>Limites</h3>
+<div class="encadre limite">
+<ul>
+  <li><b>Nous n'avons pas mesuré si les propositions plaisent.</b> L'application n'a pas encore d'utilisateurs : « proposer selon le profil » repose sur notre jugement.</li>
+  <li><b>Les événements couvrent une seule saison.</b> Aucun n'est daté après le 31 décembre 2026 ; le modèle a surtout vu des annonces de Noël. Il faudra le réévaluer au printemps.</li>
+  <li><b>Le test est petit et annoté par une seule personne.</b> 120 événements donnent une marge de ± 8 points, et une autre lecture ferait parfois un autre choix (un atelier en famille : atelier ou jeu ?).</li>
+  <li><b>La fréquentation mélange tourisme et trajets quotidiens.</b> Une gare peut sembler « sous-fréquentée » parce que peu de gens y habitent. Et le modèle n'explique plus que 30 % de la variance dans un département inconnu.</li>
+  <li><b>Trois pépites sont douteuses.</b> Les Moussoux, Les Tines et Viaduc Sainte-Marie, dans la vallée de Chamonix, se partagent les mêmes voyageurs.</li>
+  <li><b>Tout dépend de la saisie des offices de tourisme.</b> Une commune qui publie beaucoup d'événements devient une gare « Animation et événements ».</li>
+</ul>
+</div>
+<h3>Perspectives</h3>
+<ul>
+  <li><b>Apprendre de vrais choix.</b> Enregistrer, anonymement, les événements ouverts par les visiteurs remplacerait notre tableau de préférences par des préférences observées.</li>
+  <li><b>Mieux annoter.</b> Deux annotateurs, 500 événements répartis sur l'année, et une mesure de leur accord. Ensuite seulement, tester un modèle de langue pré-entraîné en français.</li>
+  <li><b>Regrouper les gares très proches</b> (moins de 2 km), et ajouter la population communale de l'INSEE pour séparer tourisme et trajets quotidiens.</li>
+  <li><b>Prévoir les retards par trajet.</b> L'archive ne couvre que sept semaines ; avec un an, on pourra étudier l'effet de l'heure, du jour et de la saison.</li>
+</ul>
+
+<div class="saut"></div>
+<h1 style="font-size:16pt">Annexes</h1>
+<h2><span class="n">A</span>Classification : choix de k et plan factoriel</h2>
 <table>
   <tr><th class="n">k</th><th class="n">Silhouette ↑</th><th class="n">Calinski-Harabasz ↑</th><th class="n">Davies-Bouldin ↓</th><th class="n">Stabilité ARI ↑</th></tr>
   <tr><td class="n">2</td><td class="n">0,197</td><td class="n">60,9</td><td class="n">1,75</td><td class="n">0,73</td></tr>
@@ -57,121 +258,45 @@
   <tr class="retenu"><td class="n">7</td><td class="n">0,244</td><td class="n">60,2</td><td class="n">1,22</td><td class="n">0,69</td></tr>
   <tr><td class="n">8</td><td class="n">0,232</td><td class="n">58,4</td><td class="n">1,30</td><td class="n">0,65</td></tr>
 </table>
-
-<h3>Résultats : sept profils plus « Offre limitée »</h3>
 <figure>
-  <img class="nu" src="../figures/typo_centres.png" alt="Composition moyenne de l'offre par profil">
-  <figcaption><b>Figure 2.</b> Composition moyenne de l'offre à 5 km par profil. Le pourcentage est la part moyenne du thème ; la couleur, l'écart à la moyenne des gares en écarts-types. Chaque profil est défini par un thème nettement sur-représenté, ce qui a guidé son nom.</figcaption>
-</figure>
-<table>
-  <tr><th>Profil</th><th class="n">Gares</th><th>Signature</th><th class="n">Lieux à 5 km (méd.)</th><th>Exemples</th></tr>
-  <tr><td>Animation et événements</td><td class="n">61</td><td>41 % d'événements</td><td class="n">44</td><td>Valence, Romans, Vichy</td></tr>
-  <tr><td>Patrimoine et villes historiques</td><td class="n">42</td><td>32 % de patrimoine</td><td class="n">28</td><td>Annecy, Thonon-les-Bains, Brioude</td></tr>
-  <tr><td>Randonnée</td><td class="n">38</td><td>35 % de randonnées</td><td class="n">41</td><td>Servoz, Les Houches, Moûtiers</td></tr>
-  <tr><td>Terroir et savoir-faire</td><td class="n">34</td><td>37 % de terroir</td><td class="n">32</td><td>Belleville, Pierrelatte, Langeac</td></tr>
-  <tr><td>Métropole culturelle</td><td class="n">29</td><td>24 % de musées, 27 % d'événements</td><td class="n">81</td><td>gares lyonnaises</td></tr>
-  <tr><td>Montagne et activités</td><td class="n">25</td><td>55 % d'activités</td><td class="n">38</td><td>Le Fayet, Sallanches, Aime-La Plagne</td></tr>
-  <tr><td>Villes vertes (parcs, culture)</td><td class="n">16</td><td>31 % de nature, 30 % d'événements</td><td class="n">59</td><td>gares stéphanoises, Tassin</td></tr>
-  <tr><td>Offre limitée</td><td class="n">82</td><td>moins de 15 lieux à 5 km</td><td class="n">—</td><td>Tarare, Bonneville, Vonnas</td></tr>
-</table>
-
-<figure>
-  <img class="nu" style="max-height:88mm" src="../figures/typo_acp.png" alt="Projection des gares sur les deux premiers axes de l'ACP">
-  <figcaption><b>Figure 3.</b> Les 245 gares dotées sur le premier plan factoriel (ACP sur les parts standardisées, 48 % de la variance). L'axe 1 (29 %) oppose une offre de bourg, faite de patrimoine et de terroir (à gauche), à une offre urbaine de musées, de parcs et d'événements (à droite). L'axe 2 (19 %) isole les stations d'activités de montagne (en haut). Les profils occupent des zones distinctes mais se touchent : la structure est un continuum.</figcaption>
-</figure>
-<figure>
-  <img class="nu" style="max-height:110mm" src="../figures/typo_carte.png" alt="Carte des profils touristiques des gares">
-  <figcaption><b>Figure 4.</b> Carte des profils (taille = lieux à visiter à pied). La géographie, qui n'est pas une variable du modèle, ressort nettement : montagne en Haute-Savoie et en Tarentaise, terroir le long de la vallée du Rhône et en Beaujolais, randonnée dans les vallées alpines et le Massif central.</figcaption>
+  <img class="nu" style="max-height:80mm" src="../figures/typo_acp.png" alt="Projection des gares sur les deux premiers axes de l'ACP">
+  <figcaption><b>Figure 11.</b> ACP des 245 gares (48 % de la variance). L'axe 1 (29 %) oppose l'offre de bourg, patrimoine et terroir, à l'offre urbaine, musées et parcs. L'axe 2 (19 %) isole les stations de montagne.</figcaption>
 </figure>
 
-<h3>Validation et limites</h3>
-<ul>
-  <li><b>Cohérence géographique.</b> La carte (figure 4) est une validation externe : les profils se regroupent selon des territoires connus alors que les coordonnées ne sont pas utilisées par l'algorithme.</li>
-  <li><b>Accord avec une autre méthode.</b> Une classification ascendante hiérarchique de Ward avec le même k donne un ARI de 0,41 avec le k-means : les deux méthodes s'accordent sur les grands groupes mais pas sur les gares frontières.</li>
-  <li><b>Structure faible.</b> Une silhouette de 0,24 indique des classes qui se chevauchent. Les profils sont des <i>tendances dominantes</i>, pas des catégories étanches. Dans l'application, nous les présenterons comme « surtout connue pour… », jamais comme une catégorie exclusive.</li>
-  <li><b>Dépendance à la saisie.</b> Le profil reflète ce que les offices de tourisme ont saisi dans DATAtourisme. Une commune très active (beaucoup d'événements saisis) tire son profil vers « Animation et événements ».</li>
-</ul>
-
-<h2><span class="n">3</span>B. Les « pépites » : bien dotées, bien desservies, peu fréquentées</h2>
-<h3>Démarche</h3>
-<p>Le défi demande comment « développer l'attractivité de destinations moins connues ». Pour repérer ces destinations objectivement, nous apprenons la fréquentation <i>normale</i> d'une gare à partir de sa desserte et de son offre touristique, puis nous cherchons les gares beaucoup moins fréquentées que des gares comparables. Ce n'est pas une prévision de fréquentation : c'est une comparaison à des semblables, où le <b>résidu</b> du modèle est l'information recherchée.</p>
-<ul>
-  <li><b>Cible</b> : log<sub>10</sub>(voyageurs 2025), car la fréquentation va de 20 à 47 millions de voyageurs. Une erreur de 0,3 en log correspond à un facteur 2.</li>
-  <li><b>Variables</b> : 15 variables de desserte et d'offre (section 1), comptages passés en log(1 + x). Le segment de gare (A, B, C) est <b>exclu</b> : il est défini par la SNCF à partir de la fréquentation et créerait une fuite de la cible.</li>
-  <li><b>Modèles</b> : la moyenne (référence), une régression Ridge (pénalité choisie par validation croisée interne), une forêt aléatoire (500 arbres, feuilles d'au moins 3 gares) et un gradient boosting (histogrammes, régularisé).</li>
-  <li><b>Validation</b> : d'abord 5 × 5 plis aléatoires ; ensuite, plus exigeant, des plis <b>par département</b> (le modèle n'a jamais vu le département qu'il prédit). Deux gares voisines se ressemblent ; un pli aléatoire laisse le modèle « tricher » en s'appuyant sur la voisine.</li>
-</ul>
-<table>
-  <tr><th>Modèle</th><th class="n">R² (5 × 5 plis)</th><th class="n">R² par département</th><th class="n">Erreur absolue moyenne (log)</th><th class="n">Facteur d'erreur typique</th></tr>
-  <tr><td>Moyenne (référence)</td><td class="n">−0,01</td><td class="n">−0,37</td><td class="n">0,73</td><td class="n">× 5,4</td></tr>
-  <tr><td>Ridge</td><td class="n">0,56 ± 0,06</td><td class="n">0,29</td><td class="n">0,47</td><td class="n">× 2,9</td></tr>
-  <tr class="retenu"><td>Forêt aléatoire</td><td class="n">0,62 ± 0,06</td><td class="n">0,30</td><td class="n">0,42</td><td class="n">× 2,6</td></tr>
-  <tr><td>Gradient boosting</td><td class="n">0,62 ± 0,10</td><td class="n">0,14</td><td class="n">0,42</td><td class="n">× 2,6</td></tr>
-</table>
-<p><b>Choix du modèle.</b> Le gradient boosting a le meilleur R² en plis aléatoires, mais à 0,006 près, ce qui est très en deçà de la variabilité entre plis (± 0,10). Il généralise en revanche deux fois moins bien à un département inconnu (0,14 contre 0,30). Notre règle, fixée avant de regarder les pépites : parmi les modèles à moins de 0,02 de R² du meilleur, retenir celui qui généralise le mieux spatialement. C'est la <b>forêt aléatoire</b>.</p>
+<h2><span class="n">B</span>Comparaison des modèles de fréquentation</h2>
 <div class="deux">
-  <figure>
+  <figure style="margin-top:0">
     <img class="nu" src="../figures/pepites_modeles.png" alt="Comparaison des modèles">
-    <figcaption><b>Figure 5.</b> R² des modèles en plis aléatoires (barres foncées, avec écart-type) et par département laissé de côté (barres jaunes). L'écart entre les deux mesure ce que le modèle doit à la proximité géographique.</figcaption>
+    <figcaption><b>Figure 12.</b> R² en plis aléatoires (foncé) et par département (jaune).</figcaption>
   </figure>
-  <figure>
+  <figure style="margin-top:0">
     <img class="nu" src="../figures/pepites_importance.png" alt="Importance des variables par permutation">
-    <figcaption><b>Figure 6.</b> Importance des variables par permutation (baisse de R² quand on mélange la variable, 20 répétitions, sur données de test). La desserte domine.</figcaption>
+    <figcaption><b>Figure 13.</b> Importance des variables par permutation, sur données de test.</figcaption>
   </figure>
 </div>
-<p><b>Lecture des importances.</b> Le nombre de trains au départ explique à lui seul l'essentiel (baisse de R² de 0,56 quand on le permute), suivi du nombre de destinations directes (0,11). L'offre touristique pèse peu (0,03 au plus par variable). C'est un résultat en soi : <b>la fréquentation d'une gare suit l'offre de trains, pas l'offre touristique</b>. Des lieux à visiter ne suffisent pas à attirer des voyageurs, ce qui justifie une application qui les fait connaître. Attention toutefois à ne pas lire ces importances comme des causes : l'offre de trains est elle-même dimensionnée par la SNCF et la Région sur la fréquentation passée.</p>
 
-<h3>Les pépites</h3>
-<p>Les résidus sont calculés <b>hors échantillon</b> (<code>cross_val_predict</code>) : une gare n'est jamais jugée par un modèle qui l'a vue. Une pépite remplit quatre conditions, fixées pour éviter les faux positifs que nous avions observés dans une première version (haltes de banlieue qui « empruntent » l'offre de la ville voisine) :</p>
-<ol>
-  <li>au moins 10 lieux à visiter <b>à pied</b> (1,5 km), pas seulement à 5 km ;</li>
-  <li>à plus de 15 km d'un pôle régional (sinon c'est un quartier de Lyon ou Grenoble) ;</li>
-  <li>au moins 6 trains au départ le samedi (on peut y aller et en revenir dans la journée) ;</li>
-  <li>au moins deux fois moins fréquentée que prévu (résidu ≤ −0,3).</li>
-</ol>
-<figure>
-  <img class="nu" style="max-height:76mm" src="../figures/pepites_prevu_observe.png" alt="Fréquentation prévue et observée">
-  <figcaption><b>Figure 7.</b> Fréquentation prévue (hors échantillon) et observée, échelles logarithmiques. Trait plein : prévu = observé ; tirets : deux fois moins que prévu. Les pépites (en jaune) sont sous les tirets et remplissent les trois autres conditions.</figcaption>
-</figure>
-<table>
-  <tr><th>Gare</th><th>Profil (analyse A)</th><th class="n">Voyageurs 2025</th><th class="n">Prévus</th><th class="n">Lieux à pied</th><th class="n">Trains samedi</th><th>Lecture</th></tr>
-  <tr><td>Donzère</td><td>Patrimoine</td><td class="n">52 686</td><td class="n">237 681</td><td class="n">18</td><td class="n">21</td><td rowspan="6">Pépites crédibles : bourgs patrimoniaux et stations du Cantal, de la Drôme et de Tarentaise, bien desservis, peu fréquentés.</td></tr>
-  <tr><td>Vic-sur-Cère</td><td>Patrimoine</td><td class="n">15 437</td><td class="n">51 981</td><td class="n">11</td><td class="n">13</td></tr>
-  <tr><td>Le Lioran</td><td>Montagne</td><td class="n">19 150</td><td class="n">51 526</td><td class="n">14</td><td class="n">13</td></tr>
-  <tr><td>Murat</td><td>Montagne</td><td class="n">23 356</td><td class="n">62 658</td><td class="n">13</td><td class="n">13</td></tr>
-  <tr><td>Livron-sur-Drôme</td><td>Terroir</td><td class="n">170 816</td><td class="n">437 140</td><td class="n">10</td><td class="n">28</td></tr>
-  <tr><td>Aime - La Plagne</td><td>Montagne</td><td class="n">139 726</td><td class="n">340 731</td><td class="n">17</td><td class="n">41</td></tr>
-  <tr><td>Romans - Bourg-de-Péage</td><td>Événements</td><td class="n">498 249</td><td class="n">999 594</td><td class="n">114</td><td class="n">36</td><td>Limite (rapport 0,50) ; ville moyenne très active.</td></tr>
-  <tr><td>Viaduc Sainte-Marie</td><td>Randonnée</td><td class="n">2 768</td><td class="n">27 743</td><td class="n">40</td><td class="n">29</td><td rowspan="3">Artefact probable : haltes de la vallée de Chamonix, très proches les unes des autres, qui se partagent les voyageurs.</td></tr>
-  <tr><td>Les Moussoux</td><td>Événements</td><td class="n">6 223</td><td class="n">53 515</td><td class="n">71</td><td class="n">39</td></tr>
-  <tr><td>Les Tines</td><td>Événements</td><td class="n">8 156</td><td class="n">20 709</td><td class="n">10</td><td class="n">39</td></tr>
-</table>
-<div class="encadre limite">
-<p><b>Limites.</b> (1) La fréquentation compte tous les voyageurs, surtout des trajets domicile-travail : une gare touristique peut être « sous-fréquentée » simplement parce que peu de gens y habitent. (2) Le modèle explique 62 % de la variance en plis aléatoires mais 30 % seulement d'un département à l'autre : les résidus contiennent aussi des effets locaux non mesurés. (3) Les haltes de la vallée de Chamonix montrent le piège des gares très rapprochées ; un regroupement des gares à moins de 2 km les unes des autres réglerait ce cas. Pour ces raisons, nous présentons les pépites comme des <i>suggestions</i> à examiner, pas comme un classement.</p>
-</div>
-
-<h2><span class="n">4</span>C. Régularité des TER : que peut-on dire à Léa ?</h2>
+<h2><span class="n">C</span>Régularité des TER : peut-on prévoir les retards ?</h2>
 <h3>Pourquoi une analyse régionale</h3>
-<p>Le livrable 1 promettait un moteur d'itinéraires tenant compte du « retard moyen par ligne ». Les données ouvertes ne le permettent pas : la régularité TER n'est publiée que <b>par région et par mois</b>, et le flux temps réel GTFS-RT ne garde pas d'historique. Nous avons donc posé une question à la mesure des données : la période de l'année change-t-elle le risque de retard, et peut-on le prévoir ?</p>
+<p>La SNCF ne publie la régularité des TER que <b>par région et par mois</b>, mais depuis 2013. Pour un retard par trajet, il existe une archive du temps réel (Train Nomade, ODbL), arrêt par arrêt, depuis le 22 octobre 2026 seulement. Nous utilisons chacune pour ce qu'elle permet. L'archive donne le <b>retard moyen affiché dans l'application</b> (49 jours, 5 193 liaisons ; médiane des liaisons : 2,1 min) ; l'historique régional sert à étudier les saisons. Les deux sont cohérents : au terminus, 91,4 % des TER sont à l'heure dans l'archive, 89,5 % selon la SNCF sur douze mois. La période de l'année change-t-elle le risque de retard, et peut-on le prévoir ?</p>
 <figure>
   <img class="nu" src="../figures/regul_serie.png" alt="Régularité mensuelle des TER en Auvergne-Rhône-Alpes">
-  <figcaption><b>Figure 8.</b> Part des TER à l'heure chaque mois, de janvier 2013 à octobre 2026 (moyenne 90,0 % ; 89,5 % sur les douze derniers mois). Les annotations marquent les mois les plus éloignés de leur niveau habituel.</figcaption>
+  <figcaption><b>Figure 14.</b> Part des TER à l'heure chaque mois, de janvier 2013 à octobre 2026 (moyenne 90,0 % ; 89,5 % sur les douze derniers mois). Les annotations marquent les mois les plus éloignés de leur niveau habituel.</figcaption>
 </figure>
 <div class="deux">
   <figure>
     <img class="nu" src="../figures/regul_saison.png" alt="Profil saisonnier de la régularité">
-    <figcaption><b>Figure 9.</b> Profil saisonnier (médiane et intervalle interquartile des années, 2020 exclu). Mars (91,4 %) et août (91,3 %) sont les meilleurs mois ; novembre (87,1 %) le pire.</figcaption>
+    <figcaption><b>Figure 15.</b> Profil saisonnier (médiane et intervalle interquartile des années, 2020 exclu). Mars (91,4 %) et août (91,3 %) sont les meilleurs mois ; novembre (87,1 %) le pire.</figcaption>
   </figure>
   <div>
     <h3 style="margin-top:8px">Saisonnalité</h3>
-    <p>L'écart entre le meilleur et le pire mois est de 4,3 points : en novembre, environ un TER sur huit arrive en retard, contre un sur douze en mars. L'automne, saison connue des exploitants pour la chute des feuilles sur les voies, et juin sont plus difficiles ; l'été et la fin de l'hiver plus favorables. L'intervalle interquartile, souvent large de 2 points, rappelle qu'une année ne ressemble pas à l'autre.</p>
+    <p>L'écart entre le meilleur et le pire mois est de 4,3 points : en novembre, environ un TER sur huit arrive en retard, contre un sur douze en mars. L'automne, saison connue des exploitants pour la chute des feuilles sur les voies, et juin sont plus difficiles ; l'été et la fin de l'hiver plus favorables. L'intervalle interquartile, souvent large de 2 points, rappelle qu'une année ne ressemble pas à l'autre.</p>
     <h3>Chocs</h3>
-    <p>Nous repérons les chocs comme les plus grands écarts au mois type. Avril 2018 coïncide avec le début de la grève contre la réforme ferroviaire, juin 2016 avec le mouvement contre la loi Travail ; les autres (décembre 2013, janvier et novembre 2016) ne s'expliquent pas avec nos données. Les annulations restent sous 2 % ces mois-là et leur corrélation avec la régularité est faible (−0,26) : les mauvais mois sont des mois de retards plus que de suppressions.</p>
+    <p>Nous repérons les chocs comme les plus grands écarts au mois type. Avril 2018 coïncide avec le début de la grève contre la réforme ferroviaire, juin 2016 avec le mouvement contre la loi Travail ; les autres (décembre 2013, janvier et novembre 2016) ne s'expliquent pas avec nos données. Les annulations restent sous 2 % ces mois-là et leur corrélation avec la régularité est faible (−0,26) : les mauvais mois sont des mois de retards plus que de suppressions.</p>
   </div>
 </div>
 
 <h3>Prévoir le mois suivant</h3>
-<p>Nous comparons trois prévisions à un mois, évaluées en <b>origine glissante</b> sur les 24 derniers mois : pour chaque mois, le modèle n'utilise que le passé, comme en conditions réelles.</p>
+<p>Nous comparons trois prévisions à un mois, évaluées en <b>origine glissante</b> sur les 24 derniers mois : pour chaque mois, le modèle n'utilise que le passé, comme en conditions réelles.</p>
 <div class="deux">
   <table>
     <tr><th>Méthode</th><th class="n">Erreur absolue moyenne</th></tr>
@@ -181,20 +306,10 @@
   </table>
   <figure style="margin-top:0">
     <img class="nu" src="../figures/regul_prevision.png" alt="Prévision sur les 24 derniers mois">
-    <figcaption><b>Figure 10.</b> Prévision Ridge un mois à l'avance et valeurs observées.</figcaption>
+    <figcaption><b>Figure 16.</b> Prévision Ridge un mois à l'avance et valeurs observées.</figcaption>
   </figure>
 </div>
-<p>La régression Ridge fait à peine mieux que la simple moyenne du mois (1,04 contre 1,07 point), un gain qui n'est pas significatif sur 24 mois. Le mois précédent apporte donc très peu d'information : <b>l'essentiel de ce qui est prévisible est la saison</b>. Le reste tient à des événements (grèves, météo, travaux) que ces données ne contiennent pas.</p>
-<div class="encadre vert"><p><b>Conséquence pour l'application.</b> Un indicateur simple et honnête suffit : « en novembre, environ 1 TER sur 8 arrive en retard dans la région ; en mars, 1 sur 12 », tiré du profil saisonnier. Il ne faut pas l'afficher par ligne ni par train, ce que les données ne permettent pas. Proposer des « trajets alternatifs selon les retards habituels » demanderait d'enregistrer nous-mêmes le flux temps réel pendant plusieurs mois ; c'est une piste pour une version ultérieure.</p></div>
-
-<h2><span class="n">5</span>Synthèse</h2>
-<table>
-  <tr><th style="width:12%">Analyse</th><th>Ce que nous avons appris</th><th style="width:34%">Usage dans Échappées en train</th></tr>
-  <tr><td>A. Typologie</td><td>Sept profils touristiques cohérents géographiquement et stables (ARI 0,69), sur une structure de continuum (silhouette 0,24).</td><td>Badge « surtout connue pour… » sur chaque destination ; filtre par envie.</td></tr>
-  <tr><td>B. Pépites</td><td>La fréquentation suit l'offre de trains, pas l'offre touristique. Sept gares crédibles sont nettement sous-fréquentées au regard de leur desserte et de leurs lieux.</td><td>Mise en avant « à découvrir » dans la liste des destinations, avec mention de la méthode.</td></tr>
-  <tr><td>C. Régularité</td><td>Environ 90 % des TER à l'heure ; la saison explique l'essentiel du prévisible (de 87 % en novembre à 91 % en mars).</td><td>Indicateur de fiabilité par mois, au niveau régional seulement.</td></tr>
-</table>
-<p>Ces trois analyses ont un point commun : elles nous ont amenés à <b>réduire nos promesses là où les données ne les soutenaient pas</b> (pas de retard par ligne, pas de typologie en catégories étanches, pas de classement des pépites) et à les tenir là où elles le permettent. Les résultats sont prêts à être intégrés à l'application, ce que nous prévoyons de faire avant la publication de la réutilisation sur data.gouv.fr.</p>
+<p>La régression Ridge fait à peine mieux que la simple moyenne du mois (1,04 contre 1,07 point), un gain qui n'est pas significatif sur 24 mois. Le mois précédent apporte donc très peu d'information : <b>l'essentiel de ce qui est prévisible est la saison</b>. Le reste tient à des événements (grèves, météo, travaux) que ces données ne contiennent pas.</p>
 
 </body>
 </html>

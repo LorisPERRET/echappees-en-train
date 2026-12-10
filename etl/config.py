@@ -23,6 +23,11 @@ RAYON_A_PIED_M = 1_500
 # Régions TER (jeu de régularité) couvrant l'actuelle Auvergne-Rhône-Alpes.
 REGIONS_TER_ARA = ("Auvergne-Rhône-Alpes", "Auvergne", "Rhône Alpes")
 
+# Retards observés (etl/retards.py) : fenêtre glissante, plafond d'un retard, trains minimum par liaison.
+FENETRE_RETARDS_J = 56
+RETARD_PLAFOND_MIN = 120
+TRAINS_MIN_RETARD = 30
+
 # --------------------------------------------------------------------------- thèmes des lieux
 # Classement à partir des types DATAtourisme les plus précis (le CSV liste aussi les ancêtres,
 # trop larges : un bar est un « SportsAndLeisurePlace », une bibliothèque un « CulturalSite »).
@@ -92,4 +97,15 @@ LIBELLES_TYPES = {
     "Restaurant": "Restaurant", "BistroOrWineBar": "Bistrot / bar à vin", "CafeOrTeahouse": "Café / salon de thé",
     "Bakery": "Boulangerie", "BarOrPub": "Bar", "IceCreamShop": "Glacier",
     "TouristInformationCenter": "Office de tourisme", "Library": "Bibliothèque", "Cinema": "Cinéma",
+}
+
+# Profils types de voyageurs → catégories d'événements à leur proposer (livrable 3, partie D ; lettres :
+# voir analysis/categories_evenements.py). C'est un choix de l'équipe, pas un résultat : aucune donnée
+# ouverte ne dit qui va à quel événement.
+PROFILS_TYPES = {
+    "Curieux de culture": ("S", "V"),
+    "Amateur de terroir": ("M", "F"),
+    "En famille": ("J", "A", "S"),
+    "Sportif, nature": ("P",),
+    "Entre amis": ("F", "S", "M"),
 }

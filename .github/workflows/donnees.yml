@@ -29,13 +29,24 @@ jobs:
         run: python etl/build.py
       - name: Contrôles qualité
         run: python etl/checks.py
-      - name: Profils touristiques et pépites (livrable 3)
+      - name: Analyses du livrable 3 utilisées par l'application
         run: |
           python analysis/01_typologie.py
           python analysis/02_pepites.py
+          python analysis/05_evenements.py
           python etl/profils.py
       - name: Photos des communes (Wikidata, Wikimedia Commons)
         run: python etl/photos.py
+      - name: Jours de retards déjà téléchargés
+        uses: actions/cache@v4
+        with:
+          path: data/raw/retards
+          key: retards-${{ github.run_id }}
+          restore-keys: retards-
+      - name: Retards observés (Train Nomade, d'après le temps réel SNCF)
+        # Service tenu par un tiers : s'il tombe, la base est publiée sans les retards.
+        continue-on-error: true
+        run: python etl/retards.py
       - name: Publication
         env:
           GH_TOKEN: ${{ github.token }}

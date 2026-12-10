@@ -173,6 +173,9 @@ fig.savefig(FIGURES / "pepites_modeles.png")
 colonnes = ["uic", "nom", "profil", "voyageurs_2025", "prevu_log10", "ratio_observe_prevu", "visites_5km",
             "visites_pied", "trains_samedi", "minutes_depuis_pole", "km_pole"]
 pepites[colonnes].to_csv(ROOT / "data" / "processed" / "pepites.csv", index=False)
+df.assign(voyageurs_prevus=(10 ** df.prevu_log10).round().astype(int))[
+    ["uic", "voyageurs_2025", "voyageurs_prevus", "visites_pied", "pepite"]].to_csv(
+    ROOT / "data" / "processed" / "frequentation.csv", index=False)
 resultats = {
     "n_gares": int(len(df)), "modele_retenu": meilleur,
     "evaluation": evals.round(3).to_dict(orient="records"),

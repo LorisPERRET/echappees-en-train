@@ -9,7 +9,8 @@ Tables produites
     circulations   jours de circulation de chaque service_id du GTFS
     lieux          lieux DATAtourisme dédoublonnés, avec thème et libellé de type
     lieux_gares    rattachement lieu ↔ gare AURA à moins de RAYON_LIEUX_M (vol d'oiseau)
-    evenements     dates des événements (un lieu « Événements » n'est visible que ces jours-là)
+    evenements     dates des événements (un lieu « Événements » n'est visible que ces jours-là) ; `jours` :
+                   jours de la semaine d'un événement récurrent (NULL = tous, [] = jour inconnu)
     regularite_ter régularité mensuelle TER en AURA
     regularite_od  régularité mensuelle TGV / Intercités par liaison (noms de gares SNCF)
 """
@@ -30,6 +31,7 @@ sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
 from config import (ARA_DEPTS, DB_PATH, L93, LIBELLES_TYPES, MODES_TRAIN, PROCESSED, RAW,  # noqa: E402
                     NOMS_SAUVEGARDE, RAYON_LIEUX_M, REGIONS_TER_ARA, THEME_DEFAUT, THEMES,
                     TYPES_EQUIPEMENT, TYPES_SAUVEGARDE)
+from nettoyage import DUREE_RECURRENT_J, ReparateurAccents, jours_semaine  # noqa: E402
 
 
 def log(msg: str) -> None:
@@ -190,7 +192,8 @@ def build_lieux(con: duckdb.DuckDBPyConnection, gares: pd.DataFrame) -> None:
     p["type_libelle"] = [_libelle(set(t), th) for t, th in zip(types, p["theme"])]
     cp_commune = p.Code_postal_et_commune.fillna("").str.split("#", n=1)
     p["code_postal"] = cp_commune.str[0].replace("", None)
-    p["commune"] = cp_commune.str[1]
+    accents = ReparateurAccents(pd.concat([p.Nom_du_POI, p.Adresse_postale, p.Description]).dropna())
+    p["commune"] = cp_commune.str[1].map(accents.texte)
     p["site_web"] = p.Contacts_du_POI.map(_site_web)
     p["classement"] = p.Classements_du_POI.map(_classement)
     p["id_lieu"] = p.URI_ID_du_POI.str.rsplit("/", n=1).str[-1]
@@ -205,7 +208,20 @@ def build_lieux(con: duckdb.DuckDBPyConnection, gares: pd.DataFrame) -> None:
     ev = ev.dropna()
     ev = ev[ev.fin >= pd.Timestamp(debut_gtfs).date()]
     p = p[(p.theme != "Événements") | p.id_lieu.isin(ev.id_lieu)]
-    con.execute("CREATE TABLE evenements AS SELECT DISTINCT * FROM ev")
+    # Événements récurrents (marchés surtout) publiés comme une seule période de plusieurs mois : on lit
+    # leurs jours dans le texte. Un marché sans jour indiqué n'est jamais affiché comme « ce jour-là ».
+    textes = dict(zip(p.id_lieu, p.Nom_du_POI.fillna("") + " " + p.Description.fillna("")))
+    marche = dict(zip(p.id_lieu, p.type_libelle == "Marché"))
+    long = (pd.to_datetime(ev.fin) - pd.to_datetime(ev.debut)).dt.days > DUREE_RECURRENT_J
+    ev["jours"] = [(jours_semaine(textes[i]) or ([] if marche[i] else None)) if l else None
+                   for i, l in zip(ev.id_lieu, long)]
+    n_lus, n_inconnus = (sum(1 for j in ev.jours if isinstance(j, list) and bool(j) == v) for v in (True, False))
+    log(f"événements récurrents : {n_lus} avec jours lus dans le texte, {n_inconnus} marchés sans jour indiqué")
+    ev["cle_jours"] = ev.jours.map(lambda j: None if j is None else ",".join(map(str, j)))
+    ev = ev.drop_duplicates(["id_lieu", "debut", "fin"])
+    con.execute("""CREATE TABLE evenements AS SELECT id_lieu, debut, fin,
+                   CASE WHEN cle_jours IS NULL THEN NULL WHEN cle_jours = '' THEN []::INTEGER[]
+                        ELSE string_split(cle_jours, ',')::INTEGER[] END AS jours FROM ev""")
 
     lieux = p.rename(columns={
         "Nom_du_POI": "nom", "Adresse_postale": "adresse", "Description": "description",

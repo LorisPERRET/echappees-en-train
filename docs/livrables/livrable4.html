@@ -32,32 +32,43 @@ h2 { margin-top: 14px; }
 
 <h2><span class="n">2</span>Architecture de déploiement</h2>
 <figure>
-  <img class="nu" src="deploiement.svg" alt="Architecture de déploiement : GitHub Actions, dépôt GitHub, Streamlit Community Cloud, data.gouv.fr">
-  <figcaption><b>Figure 1.</b> Le code et la base vivent sur GitHub ; l'application tourne sur Streamlit Community Cloud ; la fiche data.gouv.fr renvoie vers l'application et vers les jeux de données utilisés.</figcaption>
+  <img class="nu" src="deploiement.svg" alt="Architecture de déploiement : GitLab ISIMA, GitHub Actions, dépôt GitHub, Streamlit Community Cloud, data.gouv.fr">
+  <figcaption><b>Figure 1.</b> Le code publié et la base vivent sur GitHub ; l'application tourne sur Streamlit Community Cloud ; la fiche data.gouv.fr renvoie vers l'application et vers les jeux de données utilisés.</figcaption>
 </figure>
-<p>Nous avons cherché une architecture <b>gratuite, sans serveur à administrer et qui se met à jour seule</b>, car l'équipe ne pourra pas maintenir l'application après la SAÉ.</p>
+<p>Nous avons cherché une architecture <b>gratuite, sans serveur à administrer et qui se met à jour seule</b>, car l'équipe ne pourra pas maintenir l'application après la SAÉ. Le dépôt de travail est sur le GitLab de l'ISIMA ; il est privé et Streamlit Community Cloud ne déploie que depuis GitHub : nous publions donc une copie publique du code sur GitHub.</p>
 <ul>
-  <li><b>Mise à jour des données.</b> Les horaires SNCF couvrent six mois glissants et DATAtourisme est republié chaque jour. Un workflow GitHub Actions reconstruit la base chaque lundi : téléchargement des sept sources, construction (2 s), puis contrôles qualité. Si un contrôle échoue (source modifiée, fichier vide), le workflow s'arrête et l'application continue avec la base de la semaine précédente.</li>
-  <li><b>Publication de la base.</b> La base DuckDB (22 Mo) est jointe à une release GitHub nommée « donnees », avec son fichier de traçabilité <code>manifest.json</code>. Elle n'est pas versionnée dans git, ce qui évite d'alourdir l'historique de 22 Mo par semaine. C'est aussi notre façon de respecter l'ODbL des données SNCF : la base dérivée est publiée, sous la même licence.</li>
-  <li><b>Application.</b> Streamlit Community Cloud déploie <code>app/app.py</code> depuis le dépôt à chaque push. Au démarrage, l'application télécharge la base depuis la release (adresse donnée par le secret <code>ESCAPADES_DB_URL</code>) si elle est absente ou a plus d'un jour ; le remplacement du fichier est atomique. Les dépendances de l'application sont séparées de celles de l'ETL (<code>app/requirements.txt</code> : Streamlit, DuckDB, pandas, Folium), et la version de DuckDB est épinglée à l'identique en CI et en production, le format de fichier en dépendant.</li>
-  <li><b>Performances.</b> Toutes les requêtes répondent en moins de 15 ms et sont mises en cache 24 h ; l'instance gratuite suffit largement pour une base de 22 Mo ouverte en lecture seule.</li>
+  <li><b>Mise à jour des données.</b> Les horaires SNCF couvrent six mois glissants et DATAtourisme est republié chaque jour. Un workflow GitHub Actions reconstruit donc la base chaque lundi : téléchargement des sources, construction, contrôles qualité, analyses du livrable 3, retards observés, photos. Si un contrôle échoue (source modifiée, fichier vide), il s'arrête et l'application garde la base précédente.</li>
+  <li><b>Publication de la base.</b> La base DuckDB (22 Mo) est jointe à une release GitHub nommée « donnees », avec son fichier de traçabilité <code>manifest.json</code>. Elle n'est pas versionnée dans git, ce qui évite d'alourdir l'historique de 22 Mo par semaine. C'est aussi notre façon de respecter l'ODbL des données SNCF et Train Nomade : la base dérivée est publiée, sous la même licence.</li>
+  <li><b>Application.</b> Streamlit Community Cloud redéploie <code>app/app.py</code> à chaque push. Au démarrage, l'application télécharge la base depuis la release (adresse donnée par le secret <code>ESCAPADES_DB_URL</code>) si elle est absente ou a plus d'un jour ; le fichier est remplacé d'un coup. Ses dépendances sont séparées de celles de l'ETL et épinglées ; DuckDB a la même version en CI et en production, car le format de la base en dépend.</li>
+  <li><b>Performances.</b> Chaque requête répond en moins de 20 ms sur un ordinateur portable et reste en cache 24 h.</li>
 </ul>
 
-<h2><span class="n">3</span>Diffusion</h2>
+<h2><span class="n">3</span>Démarche DataOps</h2>
+<table>
+  <tr><th style="width:22%">Principe</th><th>Mise en œuvre</th></tr>
+  <tr><td>Automatisation</td><td>Un seul workflow, du téléchargement à la publication. Aucune étape manuelle.</td></tr>
+  <tr><td>Versionnement</td><td>Code, analyses, annotations et manifeste des sources dans git ; la base est un produit régénérable.</td></tr>
+  <tr><td>Intégration et livraison continues</td><td>Contrôles qualité bloquants à chaque construction (clés, durées, classement des lieux, distances, recherches types). L'application est redéployée à chaque push.</td></tr>
+  <tr><td>Surveillance</td><td>GitHub prévient par courriel si le workflow échoue ; la rubrique « Sources et fraîcheur des données » montre à tous la date de chaque source.</td></tr>
+</table>
+<p><b>Vérification.</b> Le 10 décembre, nous avons rejoué l'ensemble dans un environnement neuf : la chaîne complète s'exécute en environ trois minutes (hors premier téléchargement des retards) et tous les contrôles passent ; l'application, installée avec ses seules dépendances, récupère la base par l'adresse du secret et s'affiche sans erreur à la taille d'un ordinateur et d'un téléphone.</p>
+
+<h2><span class="n">4</span>Diffusion</h2>
 <ul>
-  <li><b>Réutilisation sur data.gouv.fr</b> (type « Application ») liée aux cinq jeux utilisés : DATAtourisme, horaires SNCF (GTFS), gares de voyageurs, fréquentation en gares et régularité TER. Les producteurs voient ainsi notre réutilisation sur la page de leurs jeux de données. Le texte de la fiche est prêt dans <code>docs/deploiement.md</code>.</li>
-  <li><b>Défi Open Data University</b> : la réutilisation sera signalée à l'équipe du défi « Tourisme en train » pour apparaître parmi les réalisations des étudiants.</li>
-  <li><b>Code ouvert et reproductible</b> : le README donne les trois commandes qui reconstruisent la base, et les scripts d'analyse du livrable 3 régénèrent toutes les figures.</li>
-  <li><b>Accessible sur téléphone</b>, sans compte ni installation : un lien suffit, ce qui correspond à l'usage de Léa (préparer sa sortie la veille, la consulter dans le train).</li>
+  <li><b>Réutilisation sur data.gouv.fr</b> (type « Application ») liée aux six jeux utilisés : DATAtourisme, horaires SNCF (GTFS), gares de voyageurs, fréquentation en gares, régularité TER et retards observés. Les producteurs voient ainsi notre réutilisation sur la page de leurs données.</li>
+  <li><b>Défi Open Data University</b> : la réutilisation est proposée au défi « Tourisme en train », dont les finalistes sont choisis en mai 2027.</li>
+  <li><b>Code ouvert et reproductible</b> : le README donne les commandes qui reconstruisent la base et régénèrent les figures.</li>
+  <li><b>Accessible sur téléphone</b>, sans compte ni installation : Léa prépare sa sortie la veille et la consulte dans le train.</li>
 </ul>
 
-<h2><span class="n">4</span>Limites et risques</h2>
+<h2><span class="n">5</span>Limites et risques</h2>
 <table>
   <tr><th style="width:30%">Risque</th><th>Parade</th></tr>
-  <tr><td>Une source change de format ou d'adresse</td><td>Les contrôles qualité bloquent la publication ; l'adresse DATAtourisme est résolue par l'API de data.gouv.fr et non codée en dur.</td></tr>
-  <tr><td>L'instance Streamlit gratuite se met en veille après quelques jours sans visite</td><td>Le premier visiteur la réveille en quelques dizaines de secondes ; la base est retéléchargée si nécessaire.</td></tr>
-  <tr><td>Horaires théoriques différents de la réalité (travaux, grèves)</td><td>L'application invite à vérifier sur SNCF Connect avant de réserver et y renvoie directement.</td></tr>
-  <tr><td>Dépendance à des plateformes gratuites</td><td>Aucune donnée propre : tout se reconstruit depuis les sources ouvertes en une minute, sur n'importe quel hébergeur Python.</td></tr>
+  <tr><td>Une source change de format ou d'adresse</td><td>Les contrôles qualité bloquent la publication. Les retards, tenus par un tiers, sont facultatifs : sans eux, la base est publiée quand même.</td></tr>
+  <tr><td>GitHub suspend les workflows planifiés d'un dépôt public inactif depuis 60 jours</td><td>Le relancer d'un clic ; sinon les horaires finissent par expirer. La « mise à jour seule » demande donc une visite tous les deux mois.</td></tr>
+  <tr><td>L'instance gratuite se met en veille sans visite</td><td>Le premier visiteur la réveille ; la base est retéléchargée si nécessaire.</td></tr>
+  <tr><td>Horaires théoriques différents de la réalité</td><td>L'application affiche le retard moyen du trajet et renvoie vers SNCF Connect avant de réserver.</td></tr>
+  <tr><td>Dépendance à des plateformes gratuites</td><td>Tout se reconstruit depuis les sources ouvertes et le dépôt, sur n'importe quel hébergeur Python.</td></tr>
 </table>
 
 </body>

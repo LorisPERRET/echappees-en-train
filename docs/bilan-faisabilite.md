@@ -60,7 +60,10 @@ la régularité n'existe **pas par ligne TER** (voir §5).
 | TGV (AQST) | **liaison origine-destination × mois** — en ARA : Lyon PD, Grenoble, Chambéry, Annecy, Valence TGV | 2018-01 → 2026-09 |
 | Intercités | liaison × mois | 2014-01 → 2026-05 |
 
-⚠️ **Il n'existe pas de régularité par ligne TER.** Le « retard moyen par ligne » du livrable 1 devient :
+> **Mise à jour du 10/12/2026.** Un jeu ouvert archive les retards train par train depuis le 22/10/2026 (Train Nomade,
+> ODbL). L'application s'en sert pour le retard moyen de chaque trajet (`etl/retards.py`).
+
+⚠️ **La SNCF ne publie pas de régularité par ligne TER.** Le « retard moyen par ligne » du livrable 1 devient :
 régularité **par liaison** pour TGV/Intercités, **régionale** pour le TER. Le GTFS-RT ne fournit que du temps réel,
 sans historique : il est écarté du MVP.
 

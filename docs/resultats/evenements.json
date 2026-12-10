@@ -1,0 +1,228 @@
+{
+  "n_evenements": 3067,
+  "n_generiques": 830,
+  "n_entrainement": {
+    "types": 2192,
+    "regles": 453,
+    "annotations": 160
+  },
+  "n_test": 120,
+  "modeles": {
+    "Classe majoritaire": {
+      "exactitude": 0.2916666666666667,
+      "f1_macro": 0.056451612903225805,
+      "ic95": [
+        0.20833333333333334,
+        0.36666666666666664
+      ]
+    },
+    "Règles de mots-clés": {
+      "exactitude": 0.7,
+      "f1_macro": 0.6121513914095584,
+      "ic95": [
+        0.6166666666666667,
+        0.7833333333333333
+      ]
+    },
+    "Appris sur les types publiés": {
+      "exactitude": 0.3416666666666667,
+      "f1_macro": 0.28405854724591373,
+      "ic95": [
+        0.25833333333333336,
+        0.425
+      ]
+    },
+    "Appris sur types + règles": {
+      "exactitude": 0.7,
+      "f1_macro": 0.5766150685654241,
+      "ic95": [
+        0.6166666666666667,
+        0.7833333333333333
+      ]
+    },
+    "Types + règles + annotations, Naïf bayésien": {
+      "exactitude": 0.75,
+      "f1_macro": 0.6334024947771751,
+      "ic95": [
+        0.675,
+        0.825
+      ]
+    },
+    "Types + règles + annotations, SVM linéaire": {
+      "exactitude": 0.725,
+      "f1_macro": 0.6069981245020801,
+      "ic95": [
+        0.65,
+        0.8083333333333333
+      ]
+    },
+    "Types + règles + annotations, Régression logistique": {
+      "exactitude": 0.725,
+      "f1_macro": 0.5911860054253922,
+      "ic95": [
+        0.6416666666666667,
+        0.8
+      ]
+    }
+  },
+  "fuite_f1": {
+    "plis aléatoires": 0.8508035236538194,
+    "plis par office": 0.82438835112923
+  },
+  "par_categorie": {
+    "Marchés et brocantes": {
+      "n": 5,
+      "f1": 0.6
+    },
+    "Spectacles, concerts, cinéma": {
+      "n": 8,
+      "f1": 0.5384615384615384
+    },
+    "Visites et expositions": {
+      "n": 5,
+      "f1": 0.5
+    },
+    "Ateliers et rencontres": {
+      "n": 35,
+      "f1": 0.8571428571428571
+    },
+    "Jeux et animations en famille": {
+      "n": 28,
+      "f1": 0.7547169811320755
+    },
+    "Fêtes, repas, soirées": {
+      "n": 17,
+      "f1": 0.8125
+    },
+    "Sport et plein air": {
+      "n": 16,
+      "f1": 0.6666666666666666
+    },
+    "Hors sujet touristique": {
+      "n": 6,
+      "f1": 0.0
+    }
+  },
+  "categories": {
+    "Marchés et brocantes": 1418,
+    "Spectacles, concerts, cinéma": 608,
+    "Ateliers et rencontres": 320,
+    "Jeux et animations en famille": 233,
+    "Visites et expositions": 229,
+    "Fêtes, repas, soirées": 142,
+    "Sport et plein air": 96,
+    "Hors sujet touristique": 21
+  },
+  "origine": {
+    "type publié": 2192,
+    "modèle": 595,
+    "annotation": 280
+  },
+  "croise": {
+    "n": 1719,
+    "effectifs": {
+      "Animation et événements": {
+        "Ateliers et rencontres": 159,
+        "Fêtes, repas, soirées": 42,
+        "Jeux et animations en famille": 85,
+        "Marchés et brocantes": 233,
+        "Spectacles, concerts, cinéma": 295,
+        "Sport et plein air": 36,
+        "Visites et expositions": 88
+      },
+      "Montagne et activités": {
+        "Ateliers et rencontres": 0,
+        "Fêtes, repas, soirées": 1,
+        "Jeux et animations en famille": 1,
+        "Marchés et brocantes": 31,
+        "Spectacles, concerts, cinéma": 4,
+        "Sport et plein air": 0,
+        "Visites et expositions": 0
+      },
+      "Métropole culturelle": {
+        "Ateliers et rencontres": 1,
+        "Fêtes, repas, soirées": 0,
+        "Jeux et animations en famille": 0,
+        "Marchés et brocantes": 170,
+        "Spectacles, concerts, cinéma": 9,
+        "Sport et plein air": 1,
+        "Visites et expositions": 13
+      },
+      "Offre limitée": {
+        "Ateliers et rencontres": 1,
+        "Fêtes, repas, soirées": 2,
+        "Jeux et animations en famille": 0,
+        "Marchés et brocantes": 79,
+        "Spectacles, concerts, cinéma": 6,
+        "Sport et plein air": 0,
+        "Visites et expositions": 3
+      },
+      "Patrimoine et villes historiques": {
+        "Ateliers et rencontres": 5,
+        "Fêtes, repas, soirées": 3,
+        "Jeux et animations en famille": 6,
+        "Marchés et brocantes": 98,
+        "Spectacles, concerts, cinéma": 14,
+        "Sport et plein air": 2,
+        "Visites et expositions": 5
+      },
+      "Randonnée": {
+        "Ateliers et rencontres": 16,
+        "Fêtes, repas, soirées": 8,
+        "Jeux et animations en famille": 14,
+        "Marchés et brocantes": 58,
+        "Spectacles, concerts, cinéma": 37,
+        "Sport et plein air": 8,
+        "Visites et expositions": 16
+      },
+      "Terroir et savoir-faire": {
+        "Ateliers et rencontres": 8,
+        "Fêtes, repas, soirées": 4,
+        "Jeux et animations en famille": 9,
+        "Marchés et brocantes": 75,
+        "Spectacles, concerts, cinéma": 12,
+        "Sport et plein air": 0,
+        "Visites et expositions": 7
+      },
+      "Villes vertes (parcs, culture)": {
+        "Ateliers et rencontres": 0,
+        "Fêtes, repas, soirées": 0,
+        "Jeux et animations en famille": 1,
+        "Marchés et brocantes": 51,
+        "Spectacles, concerts, cinéma": 1,
+        "Sport et plein air": 0,
+        "Visites et expositions": 1
+      }
+    }
+  },
+  "profils_types": {
+    "Curieux de culture": [
+      "Spectacles, concerts, cinéma",
+      "Visites et expositions"
+    ],
+    "Amateur de terroir": [
+      "Marchés et brocantes",
+      "Fêtes, repas, soirées"
+    ],
+    "En famille": [
+      "Jeux et animations en famille",
+      "Ateliers et rencontres",
+      "Spectacles, concerts, cinéma"
+    ],
+    "Sportif, nature": [
+      "Sport et plein air"
+    ],
+    "Entre amis": [
+      "Fêtes, repas, soirées",
+      "Spectacles, concerts, cinéma",
+      "Marchés et brocantes"
+    ]
+  },
+  "couverture": {
+    "Curieux de culture": 837,
+    "Amateur de terroir": 1560,
+    "En famille": 1161,
+    "Sportif, nature": 96,
+    "Entre amis": 2168
+  }
+}

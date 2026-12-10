@@ -27,6 +27,7 @@ Le fichier `data/raw/manifest.json` (versionné) trace l'URL, le producteur, la 
 | Horaires GTFS | SNCF | ODbL |
 | DATAtourisme (région ARA) | ADN Tourisme | Licence Ouverte 2.0 |
 | Régularité mensuelle TER / TGV / Intercités, fréquentation des gares | SNCF | ODbL |
+| Retards observés, train par train et arrêt par arrêt (`etl/retards.py`) | Train Nomade, d'après le temps réel SNCF | ODbL |
 
 ODbL impose de citer la source et de partager à l'identique les bases dérivées.
 
@@ -36,6 +37,7 @@ ODbL impose de citer la source et de partager à l'identique les bases dérivée
 .venv/bin/python etl/download.py   # 1. import des sources brutes
 .venv/bin/python etl/build.py      # 2. normalisation + stockage → data/processed/escapades.duckdb (~2 s)
 .venv/bin/python etl/checks.py     # 3. contrôles de qualité et scénarios d'acceptation
+.venv/bin/python etl/retards.py    # 4. retard moyen de chaque liaison (à relancer après build.py)
 ```
 
 Tables de `escapades.duckdb` :
@@ -49,6 +51,7 @@ Tables de `escapades.duckdb` :
 | `lieux_gares` | lieu ↔ gare à moins de 5 km (vol d'oiseau) | `uic, id_lieu` |
 | `evenements` | périodes des événements (visibles seulement les jours concernés) | `id_lieu, debut, fin` |
 | `regularite_ter` / `regularite_od` | régularité mensuelle TER AURA / TGV et Intercités par liaison | `date, …` |
+| `retards` | retard moyen à l'arrivée de chaque liaison directe, sur huit semaines glissantes | `uic_o, uic_d` |
 | `sources` | provenance, licence et date de téléchargement | `source` |
 
 `app/requetes.py` expose les requêtes de l'application (`destinations`, `trains`, `lieux_autour`, `gares_aura`, `sources`).
@@ -69,7 +72,7 @@ un bar y est un « lieu de loisirs », une médiathèque un « site culturel ».
 
 Parcours (story map Miro) : choisir sa gare, sa date et son heure → voir les destinations directes sur la
 carte et sur le schéma de ligne → ouvrir une destination (trains aller et retour, temps sur place) →
-cocher les lieux à visiter autour de la gare → télécharger le programme de l'escapade.
+cocher les lieux à visiter et les événements autour de la gare → télécharger le programme de l'escapade.
 
 ## Analyses (livrable 3)
 
@@ -78,15 +81,17 @@ cd analysis
 ../.venv/bin/python 01_typologie.py   # profils touristiques des gares (k-means)
 ../.venv/bin/python 02_pepites.py     # gares peu fréquentées au regard de leur desserte (~1 min)
 ../.venv/bin/python 03_regularite.py  # régularité TER : saisonnalité et prévision
+../.venv/bin/python 04_exploration.py # analyses univariée et bivariée (après 01)
+../.venv/bin/python 05_evenements.py  # genre des événements, appris sur leur texte (~1 min)
 ```
 
 Figures dans `docs/figures/`, résultats chiffrés dans `docs/resultats/`.
 
-Les affiches de l'application utilisent deux de ces résultats (profil touristique de chaque gare,
-pépites). Après les deux premières analyses, les ajouter à la base :
+L'application utilise ces résultats (profils, pépites, genre des événements, page « Analyses »). Après
+01, 02 et 05, les ajouter à la base, puis redémarrer l'application :
 
 ```bash
-.venv/bin/python etl/profils.py       # tables profils_gares et pepites
+.venv/bin/python etl/profils.py       # profils_gares, pepites, frequentation, categories_evenements
 ```
 
 Une photo par commune de gare (Wikidata et Wikimedia Commons, auteur et licence affichés) :
@@ -107,6 +112,7 @@ secret `ESCAPADES_DB_URL`. Étapes détaillées et texte de la réutilisation da
 ```
 etl/        scripts d'extraction et de transformation
 analysis/   exploration et analyses (livrable 3)
+data/annotations/  280 événements étiquetés à la main (entraînement et test du classifieur)
 app/        application web (Streamlit) et ses dépendances de production
 data/raw/   données brutes (non versionnées, sauf le manifest)
 data/processed/  tables produites par l'ETL (non versionnées)

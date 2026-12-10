@@ -20,7 +20,7 @@
 
 <h2><span class="n">1</span>La solution en bref</h2>
 <p>Le défi « Tourisme en train » de l'Open Data University demande comment les données ouvertes peuvent rendre le train plus attractif pour les loisirs, et faire connaître des destinations moins fréquentées. Notre story map (Miro, tableau « SAE Open Data Train ») part d'une personne précise : <b>Léa, étudiante à Lyon, sans voiture</b>, qui veut sortir pour la journée sans passer une heure à croiser horaires et guides. L'objectif mesurable fixé par l'équipe est qu'un testeur choisisse une sortie <b>en moins de trois minutes</b>.</p>
-<p>L'application <b>Échappées en train</b> enchaîne trois écrans dans une seule page :</p>
+<p>L'application <b>Échappées en train</b> enchaîne trois étapes sur sa page principale ; une seconde page, « Analyses », présente les résultats du livrable 3 :</p>
 <ol>
   <li><b>Où partir ?</b> Léa choisit sa gare, le jour, l'heure de départ et le temps de train maximum. Elle obtient une affiche par gare d'Auvergne-Rhône-Alpes atteignable <b>en train direct</b> (ou, au choix, la carte et la liste de ces gares, de la plus proche à la plus lointaine), avec pour chacune l'heure d'arrivée, le nombre de trains dans la journée et le nombre de lieux à visiter à pied depuis la gare.</li>
   <li><b>Quels trains ?</b> Pour la destination choisie, elle voit tous les trains aller et retour de la journée. Le retour par défaut est le dernier train partant avant 18 h 30, et le temps passé sur place est calculé.</li>
@@ -39,13 +39,13 @@
   <tr><td>Toute la France, 6 500 gares</td><td>Départ et arrivée en Auvergne-Rhône-Alpes (330 gares)</td><td>Choix de la story map : un territoire que l'équipe connaît et peut tester, avec trois gares pilotes (Lyon Part-Dieu, Grenoble, Clermont-Ferrand).</td></tr>
   <tr><td>API Navitia (itinéraires, isochrones)</td><td>Horaires théoriques GTFS en base locale</td><td>L'API demande une clé et limite les appels ; le GTFS est ouvert, complet et permet de calculer toutes les destinations d'un coup en une requête.</td></tr>
   <tr><td>Itinéraires avec correspondances</td><td>Trains directs (V1) ; une correspondance en V2</td><td>Le parcours le plus simple pour une sortie à la journée, et la priorité de la story map.</td></tr>
-  <tr><td>Retard moyen par ligne (GTFS-RT) et trajets alternatifs</td><td>Analyse régionale de la régularité TER (livrable 3)</td><td>La régularité TER n'est publiée que par région et par mois. Le flux temps réel n'a pas d'historique : impossible de calculer un retard « habituel » par ligne sans l'enregistrer nous-mêmes pendant des mois.</td></tr>
+  <tr><td>Retard moyen par ligne (GTFS-RT) et trajets alternatifs</td><td>Retard moyen de chaque trajet ; pas de trajet alternatif</td><td>La SNCF ne publie la régularité TER que par région, mais Train Nomade archive son temps réel, arrêt par arrêt, depuis le 22 octobre 2026. Les trajets alternatifs demandent des correspondances (V2).</td></tr>
   <tr><td>Aménagements cyclables, dernier kilomètre à vélo</td><td>Abandonné</td><td>Décision d'équipe : la valeur pour Léa est dans le choix de la destination ; le vélo doublait le travail d'intégration.</td></tr>
   <tr><td>Tarifs</td><td>Abandonné</td><td>Aucun jeu ouvert ne donne le prix d'un billet TER pour une date ; un prix faux ou périmé serait pire qu'aucun prix.</td></tr>
 </table>
 
 <h2><span class="n">2</span>Les données ouvertes utilisées</h2>
-<p>Toutes les sources, sauf les photos (section 3), sont téléchargées par le script <code>etl/download.py</code>, sans clé d'API ni compte. Chaque téléchargement est inscrit dans <code>data/raw/manifest.json</code> (adresse, producteur, licence, taille, date) puis recopié dans la table <code>sources</code> de la base, affichée dans l'application (« Sources et fraîcheur des données »).</p>
+<p>Toutes les sources, sauf les retards et les photos (section 3), sont téléchargées par le script <code>etl/download.py</code>, sans clé d'API ni compte. Chaque téléchargement est inscrit dans <code>data/raw/manifest.json</code> (adresse, producteur, licence, taille, date) puis recopié dans la table <code>sources</code> de la base, affichée dans l'application (« Sources et fraîcheur des données »).</p>
 <table>
   <tr><th style="width:21%">Jeu de données</th><th style="width:14%">Producteur, licence</th><th class="n">Volume brut</th><th>Ce que nous en tirons</th></tr>
   <tr><td><b>Horaires théoriques des trains</b> (GTFS SNCF : TER, TGV, Intercités)</td><td>SNCF<br><span class="licence">ODbL</span></td><td class="n">59 482 trains<br>518 946 arrêts<br>5,8 Mo (zip)</td><td>Les trains réellement proposés un jour donné, leurs heures et le mode (TER, TGV INOUI, OUIGO…), sur six mois glissants (7 décembre 2026 → 31 mai 2027).</td></tr>
@@ -53,6 +53,7 @@
   <tr><td><b>Fréquentation en gares</b></td><td>SNCF<br><span class="licence">ODbL</span></td><td class="n">0,2 Mo</td><td>Nombre de voyageurs en 2025 par gare : variable cible de l'analyse des « pépites » (livrable 3).</td></tr>
   <tr><td><b>DATAtourisme</b>, extraction régionale Auvergne-Rhône-Alpes</td><td>ADN Tourisme<br><span class="licence">Licence Ouverte 2.0</span></td><td class="n">59 231 lieux<br>43,8 Mo</td><td>Lieux et événements touristiques saisis par les offices de tourisme : nom, types, coordonnées, adresse, description, périodes, site web, date de mise à jour.</td></tr>
   <tr><td><b>Régularité mensuelle</b> TER, TGV et Intercités</td><td>SNCF / AQST<br><span class="licence">ODbL</span></td><td class="n">3,8 Mo</td><td>Trains programmés, annulés et en retard par mois : par région pour les TER (2013-2026), par liaison pour les TGV et Intercités.</td></tr>
+  <tr><td><b>Retards observés</b> train par train, arrêt par arrêt</td><td>Train Nomade<br><span class="licence">ODbL</span></td><td class="n">49 jours<br>≈ 16 000 trains/jour</td><td>Dernier retard connu à chaque arrêt, d'après le temps réel SNCF : retard moyen de chaque liaison. Nous ne gardons que les arrêts de la région.</td></tr>
   <tr><td><b>Photos des communes</b></td><td>Wikidata, Wikimedia Commons<br><span class="licence">CC0 / libres</span></td><td class="n">290 photos</td><td>Une photo par commune de gare AURA (propriété « image » de la commune, retrouvée par son code INSEE), avec son auteur et sa licence (CC BY-SA, CC BY, CC0 ou domaine public).</td></tr>
 </table>
 <p>Nous avons choisi l'export CSV régional de DATAtourisme publié sur data.gouv.fr plutôt que l'API du producteur : il est ouvert sans clé, ne contient que notre région, et son adresse est résolue automatiquement à chaque exécution à partir de l'API de data.gouv.fr (le nom du fichier change à chaque publication quotidienne). Les autres jeux SNCF sont lus via l'export CSV standard du portail <code>ressources.data.sncf.com</code>, ce qui rend leur téléchargement identique d'un jeu à l'autre.</p>
@@ -66,7 +67,7 @@
 <pre>python etl/download.py   # ~1 min selon la connexion : 7 sources → data/raw/ + manifest.json
 python etl/build.py      # 2 s : data/raw/ → data/processed/escapades.duckdb (22 Mo)
 python etl/checks.py     # contrôles qualité ; code de sortie 1 si un contrôle échoue</pre>
-<p>Une dernière étape relie les analyses à l'application : après <code>analysis/01_typologie.py</code> et <code>analysis/02_pepites.py</code> (livrable 3), <code>etl/profils.py</code> ajoute à la base le profil touristique de chaque gare et la liste des « pépites ». Enfin, <code>etl/photos.py</code> interroge Wikidata puis Wikimedia Commons pour associer à chaque commune de gare une photo, son auteur et sa licence ; les photos ne sont pas copiées, l'application affiche la miniature servie par Wikimedia. Le workflow hebdomadaire enchaîne ces deux étapes avant de publier la base ; sans elles, l'application fonctionne, avec des affiches dessinées au style neutre.</p>
+<p>Une dernière étape relie les analyses à l'application : après <code>analysis/01_typologie.py</code>, <code>02_pepites.py</code> et <code>05_evenements.py</code> (livrable 3), <code>etl/profils.py</code> ajoute à la base le profil touristique de chaque gare, la liste des « pépites », les fréquentations observées et prévues, et le genre de chaque événement. <code>etl/retards.py</code> calcule le retard moyen de chaque liaison à partir des retards archivés par Train Nomade ; il ne télécharge que les jours manquants, sur une fenêtre de huit semaines. Enfin, <code>etl/photos.py</code> interroge Wikidata puis Wikimedia Commons pour associer à chaque commune de gare une photo, son auteur et sa licence ; les photos ne sont pas copiées, l'application affiche la miniature servie par Wikimedia. Le workflow hebdomadaire enchaîne ces trois étapes avant de publier la base ; sans elles, l'application fonctionne, sans retards et avec des affiches dessinées.</p>
 <h3>Choix techniques</h3>
 <ul>
   <li><b>DuckDB plutôt qu'un serveur de base de données.</b> Nos requêtes sont analytiques (agréger 243 000 couples gare-gare, filtrer par date) et en lecture seule côté application. DuckDB est une base colonne embarquée : un seul fichier de 22 Mo, aucun service à administrer, du SQL standard avec fonctions fenêtres, et une lecture directe des CSV. La base complète se reconstruit en 2 secondes, ce qui permet de la traiter comme un produit jetable : on ne la modifie jamais, on la régénère.</li>
@@ -89,6 +90,8 @@ python etl/checks.py     # contrôles qualité ; code de sortie 1 si un contrôl
   <tr><td><code>lieux_gares</code></td><td class="n">50 621</td><td>un lieu à moins de 5 km d'une gare AURA, avec la distance</td></tr>
   <tr><td><code>evenements</code></td><td class="n">3 406</td><td>une période d'un événement (un événement peut en avoir plusieurs)</td></tr>
   <tr><td><code>profils_gares</code> / <code>pepites</code></td><td class="n">327 / 10</td><td>le profil touristique d'une gare AURA / une gare « à découvrir » (résultats du livrable 3)</td></tr>
+  <tr><td><code>frequentation</code> / <code>categories_evenements</code></td><td class="n">326 / 3 067</td><td>les voyageurs observés et prévus d'une gare / le genre d'un événement (résultats du livrable 3)</td></tr>
+  <tr><td><code>retards</code></td><td class="n">5 193</td><td>une liaison directe entre deux gares : trains observés, retard moyen à l'arrivée, part de trains à 5 min ou plus</td></tr>
   <tr><td><code>photos_communes</code></td><td class="n">290</td><td>une commune de gare AURA : miniature, page Commons, auteur et licence de sa photo</td></tr>
   <tr><td><code>regularite_ter</code> / <code>regularite_od</code></td><td class="n">226 / 18 856</td><td>un mois × une région TER / un mois × une liaison TGV ou Intercités</td></tr>
 </table>
@@ -117,7 +120,7 @@ python etl/checks.py     # contrôles qualité ; code de sortie 1 si un contrôl
   <tr><td>Événements (à venir)</td><td class="n">3 067</td><td><i>Hébergement</i> (non affiché comme visite)</td><td class="n">6 034</td></tr>
   <tr><td>Randonnées &amp; balades</td><td class="n">2 578</td><td><i>Services &amp; équipements</i> (non affiché)</td><td class="n">20 513</td></tr>
 </table>
-<p><b>Événements et champs texte.</b> Les périodes d'un événement sont stockées dans une chaîne (<code>2026-12-05&lt;-&gt;2026-12-24|…</code>) ; nous la découpons en lignes de la table <code>evenements</code> et supprimons les événements terminés avant le début des horaires. Nous extrayons aussi le premier site web valide, réparons le classement des hébergements dont l'encodage était cassé (« ��toiles ») et donnons à chaque type un libellé français (« Patrimoine industriel », « Cave / domaine »).</p>
+<p><b>Événements et champs texte.</b> Les périodes d'un événement sont stockées dans une chaîne (<code>2026-12-05&lt;-&gt;2026-12-24|…</code>) ; nous la découpons en lignes de la table <code>evenements</code> et supprimons les événements terminés avant le début des horaires. Beaucoup de marchés sont publiés du 1<sup>er</sup> janvier au 31 décembre : nous lisons leur jour dans le texte (« le jeudi matin ») et n'affichons pas ceux qui ne le précisent pas. Nous réparons aussi les accents perdus des noms de commune (20 % des fiches ; méthode au livrable 3). Nous extrayons aussi le premier site web valide, réparons le classement des hébergements dont l'encodage était cassé (« ��toiles ») et donnons à chaque type un libellé français (« Patrimoine industriel », « Cave / domaine »).</p>
 
 <h3>4.4 Rattacher les lieux aux gares</h3>
 <p>Chaque lieu est rattaché à toutes les gares AURA situées à moins de <b>5 km</b>, avec la distance en mètres (jointure spatiale en Lambert 93). 23 279 lieux sont ainsi rattachés à au moins une gare, dont 12 544 à moins de <b>1,5 km</b>, seuil que l'application appelle « à pied ». 306 gares AURA ont au moins une visite à pied.</p>
@@ -135,13 +138,14 @@ python etl/checks.py     # contrôles qualité ; code de sortie 1 si un contrôl
 <p>Tous les contrôles passent sur la base du 8 décembre 2026. Restent des limites connues, que nous signalons plutôt que de les masquer :</p>
 <ul>
   <li><b>Fraîcheur inégale.</b> Les dates de mise à jour des lieux vont de 2015 à 2026 (médiane : avril 2026). Un lieu peut avoir fermé ; l'application renvoie vers le site web quand il existe (63 % des lieux).</li>
-  <li><b>Typage des événements.</b> Certains événements sont mal typés par leur producteur (un atelier d'aquarelle saisi en « événement sportif »). Nous gardons le type d'origine : le corriger à la main ne passerait pas à l'échelle.</li>
+  <li><b>Typage des événements.</b> Certains événements sont mal typés par leur producteur (un atelier d'aquarelle saisi en « événement sportif »). Le livrable 3 apprend à reconnaître leur genre d'après leur texte ; il se trompe encore dans un peu plus d'un cas sur quatre quand le type publié est vague.</li>
+  <li><b>Retards observés.</b> Sept semaines d'automne seulement (49 jours), et des retards annoncés par pas de 5 minutes : la moyenne est un ordre de grandeur. Au terminus, 91,4 % des TER sont à l'heure dans ces données, contre 89,5 % selon la SNCF sur douze mois.</li>
   <li><b>Horaires théoriques.</b> Le GTFS ne reflète ni les travaux de dernière minute ni les suppressions ; l'application invite à vérifier sur SNCF Connect au moment de réserver.</li>
 </ul>
 
 <h2><span class="n">6</span>Accès aux données et visualisation</h2>
 <h3>6.1 Une couche de requêtes séparée de l'interface</h3>
-<p>L'interface n'écrit jamais de SQL. Le module <code>app/requetes.py</code> expose cinq fonctions (<code>destinations</code>, <code>trains</code>, <code>lieux_autour</code>, <code>gares_aura</code>, <code>sources</code>) qui prennent des paramètres simples et renvoient des tableaux. C'est l'équivalent d'une petite API interne : on pourrait la servir en HTTP sans toucher à la base. La requête principale tient en un seul ordre SQL :</p>
+<p>L'interface n'écrit jamais de SQL. Le module <code>app/requetes.py</code> expose une fonction par besoin (<code>destinations</code>, <code>trains</code>, <code>lieux_autour</code>, <code>gares_aura</code>, <code>sources</code>…) qui prennent des paramètres simples et renvoient des tableaux. C'est l'équivalent d'une petite API interne : on pourrait la servir en HTTP sans toucher à la base. La requête principale tient en un seul ordre SQL :</p>
 <pre>WITH dispo AS (            -- trains de la gare choisie, ce jour-là, après l'heure choisie
   SELECT d.* FROM dessertes d
   JOIN circulations c ON c.service_id = d.service_id AND c.date = $jour
@@ -153,13 +157,13 @@ visites AS (               -- lieux des thèmes choisis ; événements seulement
   SELECT lg.uic, count(*) FILTER (WHERE lg.distance_m &lt;= 1500) AS visites_a_pied, …
   FROM lieux_gares lg JOIN lieux l USING (id_lieu) WHERE … GROUP BY lg.uic)
 SELECT … FROM classes JOIN gares … LEFT JOIN visites … WHERE rang = 1 AND duree_min &lt;= $duree_max</pre>
-<p>Sur un ordinateur portable, cette requête répond en <b>13 ms</b> pour Lyon Part-Dieu (76 destinations sans limite de durée) ; la liste des trains d'une liaison en 2 ms ; les 122 lieux autour d'Annecy en 13 ms. Les résultats sont de plus mis en cache par Streamlit pour 24 h.</p>
+<p>Sur un ordinateur portable, cette requête répond en <b>13 ms</b> pour Lyon Part-Dieu (76 destinations sans limite de durée) ; la liste des trains d'une liaison en 2 ms ; les 114 lieux autour d'Annecy en 13 ms. Les résultats sont de plus mis en cache par Streamlit pour 24 h.</p>
 
 <h3>6.2 Choix de visualisation</h3>
 <ul>
   <li><b>Des affiches de voyage pour donner envie.</b> L'écran d'accueil présente chaque destination comme une petite affiche : en haut, une photo de la commune (Wikimedia Commons) ; en bas, un bandeau dont la couleur dépend du profil touristique de la gare (livrable 3), avec le nom en grand, le temps de train et le nombre de lieux à voir à pied. Les pépites portent un badge « À découvrir ». C'est ici que les analyses du livrable 3 servent directement Léa. On trie par « le plus à voir », « le plus rapide » ou « à découvrir ». Chaque affiche est un bouton : elle s'ouvre au clic comme au clavier, et la page descend jusqu'à la fiche, qui reprend la photo en grand. L'auteur et la licence de chaque photo sont affichés sur l'affiche, et la fiche renvoie à sa page Commons, comme l'exigent les licences CC BY et CC BY-SA. Sans photo, l'affiche dessine un paysage propre au profil.</li>
   <li><b>La carte, pour la géographie.</b> Une seconde vue garde la carte (Folium, fond OpenStreetMap) et la liste : vers où partent les lignes, et quelles destinations sont proches. La taille du cercle code le nombre de visites à pied, une seule variable, pour rester lisible ; un clic sur un cercle ouvre la destination. La liste à droite est ordonnée par temps de trajet et dessinée comme un plan de ligne : un trait jaune vertical relie les destinations comme les arrêts en gare, avec la durée en gros à gauche, regroupées par tranche (moins d'1 h, 1 à 2 h…). La destination choisie est jaune sur la carte comme sur la ligne, et le même dessin résume la journée à la fin (figure 7).</li>
-  <li><b>Des phrases plutôt que des colonnes.</b> Chaque destination se lit « Arrivée 08:22, 10 trains directs. 4 visites à pied, dont 1 événement ce jour-là. » : l'information utile pour décider, sans tableau à déchiffrer.</li>
+  <li><b>Des phrases plutôt que des colonnes.</b> Chaque destination se lit « Arrivée 08:38, 15 trains directs. Retard moyen : 3 min. 21 visites à pied, dont 1 événement ce jour-là. » : l'information utile pour décider, sans tableau à déchiffrer.</li>
   <li><b>Accessibilité.</b> Police Atkinson Hyperlegible, conçue pour les lecteurs malvoyants, pour le texte ; Overpass (inspirée de la signalétique routière) pour les sous-titres et les heures ; Big Shoulders Display, condensée, pour les grands titres et les noms sur les affiches ; contraste de 12:1 pour le texte principal et de 5:1 pour le texte secondaire (le seuil WCAG AA est 4,5:1), et d'au moins 5:1 pour le texte blanc des affiches ; interface utilisable sur téléphone (figure 8).</li>
 </ul>
 
@@ -172,7 +176,7 @@ SELECT … FROM classes JOIN gares … LEFT JOIN visites … WHERE rang = 1 AND 
   <figcaption><b>Figure 5.</b> Fiche d'une destination (Annecy). Tous les trains directs de la journée ; le retour proposé par défaut est le dernier avant 18 h 30 ; le temps sur place (5 h 46) se met à jour quand on change de train.</figcaption>
 </figure>
 <figure>
-  <img src="../captures/03_lieux.png" alt="Lieux à visiter à pied autour de la gare d'Annecy, avec mini-carte">
+  <img style="max-height:72mm" src="../captures/03_lieux.png" alt="Lieux à visiter à pied autour de la gare d'Annecy, avec mini-carte">
   <figcaption><b>Figure 6.</b> Lieux à moins de 1,5 km de la gare, résumés par thème, cochables, et placés sur une mini-carte où le cercle jaune marque le rayon « à pied ». L'interrupteur « Seulement à pied » permet d'élargir à 5 km.</figcaption>
 </figure>
 <div class="trois-un">
@@ -187,8 +191,8 @@ SELECT … FROM classes JOIN gares … LEFT JOIN visites … WHERE rang = 1 AND 
 </div>
 
 <h2><span class="n">7</span>Bilan et suites</h2>
-<p>La chaîne livrée couvre tout le parcours de la story map en V1 : choisir une gare et une date, voir les destinations directes, choisir ses trains, choisir ses visites et repartir avec un programme. Elle repose uniquement sur des données ouvertes, se reconstruit en une minute et se vérifie automatiquement.</p>
-<div class="encadre suite"><p><b>Suites envisagées :</b> une correspondance (V2 de la story map), en étendant <code>dessertes</code> par une auto-jointure avec un temps de correspondance minimal ; un indicateur de fiabilité par mois tiré de l'analyse de régularité ; des durées de marche réelles à partir d'OpenStreetMap.</p></div>
+<p>La chaîne livrée couvre tout le parcours de la story map en V1 : choisir une gare et une date, voir les destinations directes, choisir ses trains, choisir ses visites et repartir avec un programme. Elle repose uniquement sur des données ouvertes, se reconstruit en quelques minutes et se vérifie automatiquement.</p>
+<div class="encadre suite"><p><b>Suites envisagées :</b> une correspondance (V2 de la story map), en étendant <code>dessertes</code> par une auto-jointure avec un temps de correspondance minimal ; des durées de marche réelles à partir d'OpenStreetMap.</p></div>
 
 </body>
 </html>
