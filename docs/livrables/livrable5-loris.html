@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Livrable 5 — Rapport individuel sur la gestion de projet</title>
+<link rel="stylesheet" href="style.css">
+<style>
+@page { @bottom-left { content: "SAÉ Open Data · Groupe 2 · Livrable 5 · Loris Perret"; } }
+html { font-size: 9.6pt; }
+h2 { margin-top: 14px; }
+</style>
+</head>
+<body>
+
+<span class="etiquette">SAÉ OPEN DATA · DÉFI « TOURISME EN TRAIN »</span>
+<h1>Rapport individuel sur la gestion de projet</h1>
+
+<h2><span class="n">1</span>Mon rôle dans l'équipe</h2>
+<p>Au sein du groupe 2, j'ai pris en charge le <b>déploiement et la diffusion</b> de la solution : publication du code et de la base sur GitHub, mise à jour automatique des données, mise en ligne de l'application et fiche de réutilisation sur data.gouv.fr. J'ai aussi participé aux <b>recherches de données utilisables</b> au début du projet, pour savoir ce que les sources ouvertes permettaient réellement. Enfin, j'ai rédigé le livrable 4 et mis en forme les livrables au format PDF.</p>
+<table>
+  <tr><th style="width:34%">Lot de travail</th><th>Ma contribution</th></tr>
+  <tr><td>Recherche de données</td><td>Recherche et repérage de jeux de données ouverts utilisables pour le défi, en appui du bilan de faisabilité.</td></tr>
+  <tr><td>Déploiement et publication data.gouv.fr</td><td>Copie publique du dépôt GitLab vers GitHub (miroir), workflow GitHub Actions hebdomadaire qui reconstruit et publie la base, déploiement sur Streamlit Community Cloud, réutilisation publiée sur data.gouv.fr.</td></tr>
+  <tr><td>Rédaction des livrables</td><td>Livrable 4 (déploiement et diffusion) ; génération des PDF des livrables.</td></tr>
+</table>
+
+<h2><span class="n">2</span>Organisation du projet</h2>
+<p><b>Méthode.</b> Nous avons cadré le projet avec une <b>story map</b> sur Miro (tableau « SAE Open Data Train ») : un persona, Léa, étudiante lyonnaise sans voiture, son parcours de bout en bout (choisir une gare, une date, voir les destinations, choisir ses trains et ses visites), puis un découpage en versions. La V1 se limite aux trains directs en Auvergne-Rhône-Alpes, testée sur trois gares pilotes ; la V2 ajoute une correspondance. Le critère de réussite est mesurable : un testeur choisit une sortie en moins de trois minutes.</p>
+<p><b>Phases.</b> Le travail a suivi quatre étapes, chacune terminée par une vérification : (0) exploration et bilan de faisabilité des données ; (1) chaîne de données et contrôles qualité automatiques ; (2) application V1 ; (3) analyses, déploiement et livrables. Passer par un bilan de faisabilité avant de coder nous a évité de construire des fonctions sur des données qui n'existent pas.</p>
+<p><b>Outils.</b> Miro pour le cadrage et les priorités ; un dépôt Git unique sur le GitLab de l'ISIMA pour le code, les analyses et les livrables ; des scripts reproductibles plutôt que des manipulations à la main, pour que chacun puisse régénérer la base et les figures sur son poste. L'organisation est restée libre : les grandes décisions ont été prises ensemble au début, puis chacun a travaillé en autonomie sur son lot, avec quelques points de synchronisation sur Discord et en présentiel. J'ai utilisé l'assistant d'IA Claude pour m'aider à rédiger, à rechercher des sources et à choisir l'architecture de déploiement ; ses propositions ont été appliquées puis testées en réel (workflow lancé, base publiée, application ouverte en ligne).</p>
+<table>
+  <tr><th style="width:22%">Jalon</th><th>Contenu</th></tr>
+  <tr><td>16 au 20 octobre 2026</td><td>Lancement, choix du défi « Tourisme en train », répartition des rôles</td></tr>
+  <tr><td>23 octobre 2026</td><td>Livrable 1 : présentation de la solution</td></tr>
+  <tr><td>23 au 30 novembre 2026</td><td>Retours sur le livrable 1, point sur l'équipe, échanges avec les enseignants sur les livrables 2 et 3</td></tr>
+  <tr><td>8 décembre 2026</td><td>Bilan de faisabilité ; décisions de périmètre (abandon des prix et du vélo) ; base et application V1</td></tr>
+  <tr><td>18 décembre 2026</td><td>Livrables 2 à 5 ; application en ligne et réutilisation publiée sur data.gouv.fr</td></tr>
+</table>
+
+<h2><span class="n">3</span>Décisions de pilotage</h2>
+<p>Le principal enjeu de gestion a été l'<b>écart entre l'ambition du livrable 1 et ce que permettent les données</b>. Plutôt que de tenir toutes les promesses à moitié, nous avons réduit le périmètre pour livrer un parcours complet :</p>
+<ul>
+  <li><b>Retards par ligne.</b> La régularité TER n'est publiée que par région et par mois : nous avons d'abord remplacé le « moteur résilient » par une analyse régionale. Le 10 décembre, nous avons trouvé une archive ouverte des retards : l'application affiche maintenant le retard moyen de chaque trajet.</li>
+  <li><b>Vélo et prix.</b> Abandonnés par décision d'équipe : le vélo doublait l'intégration, et aucun jeu ouvert ne donne le prix d'un billet TER à une date.</li>
+  <li><b>Territoire.</b> L'Auvergne-Rhône-Alpes seulement, pour pouvoir tester nous-mêmes les résultats sur des gares que nous connaissons.</li>
+</ul>
+<p>J'ai participé à la proposition de limiter le périmètre à l'Auvergne-Rhône-Alpes et d'abandonner le vélo. Ces choix ont fait consensus dans l'équipe : nous n'avons pas rencontré de désaccord à trancher.</p>
+
+<h2><span class="n">4</span>Difficultés et réponses</h2>
+<table>
+  <tr><th style="width:34%">Difficulté</th><th>Ce que nous avons fait</th></tr>
+  <tr><td>Données touristiques mal classées (bars ou bibliothèques comptés comme visites)</td><td>Règles de classement explicites et contrôles automatiques qui échouent si l'erreur revient.</td></tr>
+  <tr><td>Premiers résultats d'analyse trompeurs (classes reflétant la taille des villes, « pépites » de banlieue)</td><td>Résultats confrontés au terrain, méthode changée quand ils n'avaient pas de sens, limites écrites dans le rapport.</td></tr>
+  <tr><td>Conclusion trop rapide : « le retard par ligne n'existe pas en données ouvertes »</td><td>Nous n'avions cherché que chez la SNCF. Une recherche plus large sur data.gouv.fr a donné un jeu tiers, vérifié contre les chiffres officiels avant usage.</td></tr>
+  <tr><td>Publier un dépôt GitLab privé sur GitHub (Streamlit Cloud ne déploie que depuis GitHub) : authentification refusée, puis fichier de workflow rejeté</td><td>Utilisation d'un jeton d'accès limité à ce dépôt, avec les permissions « Contenu » et « Workflows » en écriture ; miroir automatique configuré une fois, sans copie manuelle ensuite.</td></tr>
+</table>
+<p>Je n'ai pas rencontré de difficulté d'organisation particulière dans l'équipe.</p>
+
+<h2><span class="n">5</span>Bilan personnel</h2>
+<p><b>Ce que j'ai appris.</b> Sur le plan technique, la mise en production d'un projet de données de bout en bout : automatiser la reconstruction de la base, la publier avec sa licence, déployer une application sans serveur à administrer, et diffuser la réutilisation sur data.gouv.fr. Sur le plan de la gestion de projet, l'importance de vérifier tôt ce que les données permettent avant de promettre des fonctions.</p>
+<p><b>Ce qui a bien fonctionné.</b> La répartition des tâches entre nous a été bonne, et le choix du sujet et de la direction (un parcours complet, centré sur Léa, plutôt que beaucoup de fonctions à moitié finies) s'est révélé pertinent.</p>
+<p><b>Ce que je ferais différemment.</b> Je partirais sur un périmètre plus petit dès le début : nous avons dû en réduire un, à la fin, après le bilan de faisabilité, ce qui aurait pu être décidé plus tôt.</p>
+
+</body>
+</html>
