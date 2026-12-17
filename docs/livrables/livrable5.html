@@ -6,9 +6,11 @@
 <link rel="stylesheet" href="style.css">
 <style>
 @page { @bottom-left { content: "SAÉ Open Data · Groupe 2 · Livrable 5"; } }
-html { font-size: 9.6pt; }
-h2 { margin-top: 14px; }
-.consigne { font-size: 8.5pt; color: #7a5b00; background: #fff8dc; border: 1px dashed #d4b106; padding: 4px 8px; margin: 4px 0 8px; }
+html { font-size: 8.8pt; line-height: 1.35; }
+h2 { margin-top: 10px; margin-bottom: 5px; }
+p { margin-bottom: 5px; }
+table { margin: 4px 0 8px; font-size: 7.8pt; }
+th, td { padding: 3px 5px; }
 </style>
 </head>
 <body>
@@ -21,56 +23,55 @@ h2 { margin-top: 14px; }
   <span><b>Équipe :</b> groupe 2, ISIMA FISA 3 (<span class="a-completer">noms des membres</span>)</span>
   <span><b>Rendu :</b> 18 décembre 2026</span>
 </div>
-<p class="consigne">Trame à compléter : les passages surlignés et les encadrés pointillés sont à remplacer par ton expérience. Les faits sur le déroulé du projet (sections 2 et 3) sont déjà rédigés ; adapte-les si ta vision diffère. Supprime les encadrés avant le rendu.</p>
-
 <h2><span class="n">1</span>Mon rôle dans l'équipe</h2>
-<p class="consigne">Décris en 5 à 8 lignes : ton rôle principal (par exemple responsable des données et du pipeline, de l'application, des analyses, de la coordination, des livrables), les tâches que tu as prises en charge du début à la fin, celle que tu maîtrisais le moins au départ (la consigne demande d'aller vers ce qu'on ne connaît pas), et ce que tu as fait pour les autres (relectures, aide technique, animation des ateliers Miro).</p>
-<p><span class="a-completer">Au sein du groupe 2, j'ai principalement pris en charge … J'ai notamment … Je suis intervenu(e) en appui sur …</span></p>
+<p>Dans le groupe, j'ai principalement travaillé sur la partie <b>modèle de données et stockage</b>. Mon rôle était de faire en sorte que les données récupérées puissent être organisées dans une base cohérente, puis réutilisées facilement par l'application. Je me suis donc occupé de la structure de la base DuckDB, des tables, des clés, des relations entre les données et des contrôles qui permettent de vérifier que la base est correcte.</p>
+<p>Au départ, je ne connaissais pas très bien DuckDB et je n'avais pas beaucoup pratiqué la conception d'une base pour un projet complet. J'ai commencé par comprendre les données disponibles et les besoins de l'application, puis j'ai construit le modèle avec des tables séparées plutôt qu'une seule grande table. Cela m'a permis de mieux comprendre les liens entre les gares, les trajets, les lieux, les événements et les données de régularité.</p>
+<p>J'ai aussi essayé de garder une logique de travail reproductible. La base doit pouvoir être reconstruite à partir des fichiers sources, sans avoir à modifier les données à la main. Pour cela, j'ai travaillé sur les scripts de création de la base et sur les vérifications à lancer après la construction. Je suis intervenu avec les personnes qui s'occupaient des sources et de l'application pour que les noms de colonnes, les clés et les résultats soient compatibles avec leurs besoins.</p>
 <table>
-  <tr><th style="width:34%">Lot de travail</th><th style="width:22%">Responsable</th><th>Ma contribution</th></tr>
-  <tr><td>Cadrage, story map (Miro), livrable 1</td><td><span class="a-completer">…</span></td><td><span class="a-completer">…</span></td></tr>
-  <tr><td>Collecte et base de données (ETL, DuckDB)</td><td><span class="a-completer">…</span></td><td><span class="a-completer">…</span></td></tr>
-  <tr><td>Application (Streamlit)</td><td><span class="a-completer">…</span></td><td><span class="a-completer">…</span></td></tr>
-  <tr><td>Analyses (livrable 3)</td><td><span class="a-completer">…</span></td><td><span class="a-completer">…</span></td></tr>
-  <tr><td>Déploiement et publication data.gouv.fr</td><td><span class="a-completer">…</span></td><td><span class="a-completer">…</span></td></tr>
-  <tr><td>Rédaction et relecture des livrables</td><td><span class="a-completer">…</span></td><td><span class="a-completer">…</span></td></tr>
+  <tr><th style="width:34%">Lot de travail</th><th>Ma contribution</th></tr>
+  <tr><td>Modèle de données et base DuckDB</td><td>Définition des tables, des clés et des liens nécessaires au parcours de l'application.</td></tr>
+  <tr><td>Création de la base</td><td>Construction des tables à partir des données sources et vérification de leur contenu.</td></tr>
+  <tr><td>Qualité et intégrité</td><td>Contrôles sur les clés, les durées, les relations entre gares et lieux, ainsi que sur les cas limites.</td></tr>
+  <tr><td>Utilisation par l'application</td><td>Adaptation du modèle pour que les requêtes soient simples, rapides et compréhensibles.</td></tr>
 </table>
 
 <h2><span class="n">2</span>Organisation du projet</h2>
-<p><b>Méthode.</b> Nous avons cadré le projet avec une <b>story map</b> sur Miro (tableau « SAE Open Data Train ») : un persona, Léa, étudiante lyonnaise sans voiture, son parcours de bout en bout (choisir une gare, une date, voir les destinations, choisir ses trains et ses visites), puis un découpage en versions. La V1 se limite aux trains directs en Auvergne-Rhône-Alpes, testée sur trois gares pilotes ; la V2 ajoute une correspondance. Le critère de réussite est mesurable : un testeur choisit une sortie en moins de trois minutes.</p>
-<p><b>Phases.</b> Le travail a suivi quatre étapes, chacune terminée par une vérification : (0) exploration et bilan de faisabilité des données ; (1) chaîne de données et contrôles qualité automatiques ; (2) application V1 ; (3) analyses, déploiement et livrables. Passer par un bilan de faisabilité avant de coder nous a évité de construire des fonctions sur des données qui n'existent pas.</p>
-<p><b>Outils.</b> Miro pour le cadrage et les priorités ; un dépôt Git unique sur le GitLab de l'ISIMA pour le code, les analyses et les livrables ; des scripts reproductibles plutôt que des manipulations à la main, pour que chacun puisse régénérer la base et les figures sur son poste. <span class="a-completer">Ajoute vos outils de coordination (messagerie, réunions, tableau de tâches) et les assistants d'IA utilisés : pour quelles parties, et comment vous avez relu leurs résultats.</span></p>
+<p><b>Méthode.</b> Nous avons commencé par la story map sur Miro afin de comprendre ce que Léa devait pouvoir faire : choisir une gare, une date, consulter les destinations, puis choisir ses trains et ses visites. Cette démarche m'a aidé à définir les données réellement nécessaires. La V1 reste volontairement limitée aux trajets directs en Auvergne-Rhône-Alpes, avec trois gares pilotes pour les tests.</p>
+<p><b>Phases.</b> Le projet a suivi plusieurs étapes. Nous avons d'abord vérifié que les données existaient et qu'elles étaient utilisables. Ensuite, nous avons construit la chaîne de données, créé la base, puis relié celle-ci à l'application. Pour ma partie, chaque modification a été suivie d'une reconstruction de la base et d'une exécution des contrôles qualité. Cela évite de faire confiance à une base qui semblerait correcte mais qui contiendrait des erreurs cachées.</p>
+<p><b>Outils.</b> Nous avons utilisé Miro pour le cadrage, GitLab pour partager le code et Git pour garder les versions. Pour la base, les scripts permettent de repartir des données brutes et de reconstruire la base sans manipulations manuelles. Cela a été important, parce que nous avons souvent dû modifier le modèle après avoir découvert une limite dans les données.</p>
 <table>
-  <tr><th style="width:22%">Jalon</th><th>Contenu</th></tr>
-  <tr><td>16 au 20 octobre 2026</td><td>Lancement, choix du défi « Tourisme en train », répartition des rôles</td></tr>
-  <tr><td>23 octobre 2026</td><td>Livrable 1 : présentation de la solution</td></tr>
-  <tr><td><span class="a-completer">date</span></td><td>Story map et priorités V1/V2 sur Miro</td></tr>
-  <tr><td>23 au 30 novembre 2026</td><td>Retours sur le livrable 1, point sur l'équipe, échanges avec les enseignants sur les livrables 2 et 3</td></tr>
-  <tr><td>8 décembre 2026</td><td>Bilan de faisabilité ; décisions de périmètre (abandon des prix et du vélo) ; base et application V1</td></tr>
-  <tr><td>18 décembre 2026</td><td>Livrables 2 à 5 ; application en ligne et réutilisation publiée sur data.gouv.fr</td></tr>
+  <tr><th style="width:25%">Jalon</th><th>Contenu</th></tr>
+  <tr><td>Octobre 2026</td><td>Cadrage du projet, choix du défi et répartition des rôles.</td></tr>
+  <tr><td>Novembre 2026</td><td>Étude des données, premières décisions sur le modèle et retours sur le livrable 1.</td></tr>
+  <tr><td>8 décembre 2026</td><td>Bilan de faisabilité, décisions de périmètre, première base fonctionnelle et application V1.</td></tr>
+  <tr><td>18 décembre 2026</td><td>Finalisation des livrables, vérification de la base et préparation de la diffusion.</td></tr>
 </table>
 
 <h2><span class="n">3</span>Décisions de pilotage</h2>
-<p>Le principal enjeu de gestion a été l'<b>écart entre l'ambition du livrable 1 et ce que permettent les données</b>. Plutôt que de tenir toutes les promesses à moitié, nous avons réduit le périmètre pour livrer un parcours complet :</p>
+<p>La principale difficulté de pilotage a été l'écart entre les idées annoncées au début et ce que les données permettaient réellement. Pour la partie stockage, cela a eu une conséquence directe : nous ne pouvions pas créer des tables pour des fonctionnalités qui n'avaient pas de données fiables. Nous avons donc préféré réduire le périmètre plutôt que garder des fonctions fragiles.</p>
 <ul>
-  <li><b>Retards par ligne.</b> La régularité TER n'est publiée que par région et par mois : nous avons d'abord remplacé le « moteur résilient » par une analyse régionale. Le 10 décembre, nous avons trouvé une archive ouverte des retards : l'application affiche maintenant le retard moyen de chaque trajet.</li>
-  <li><b>Vélo et prix.</b> Abandonnés par décision d'équipe : le vélo doublait l'intégration, et aucun jeu ouvert ne donne le prix d'un billet TER à une date.</li>
-  <li><b>Territoire.</b> L'Auvergne-Rhône-Alpes seulement, pour pouvoir tester nous-mêmes les résultats sur des gares que nous connaissons.</li>
+  <li><b>Les retards.</b> La régularité TER est disponible au niveau régional et mensuel, pas par train. Nous avons donc séparé les données de régularité générale des retards observés pour une liaison. Cela évite de présenter une valeur régionale comme si elle concernait un trajet précis.</li>
+  <li><b>Le vélo et les prix.</b> Ces éléments ont été abandonnés. Le vélo demandait une nouvelle intégration de données, et les prix de billets TER ne sont pas disponibles sous une forme exploitable pour une date donnée.</li>
+  <li><b>Le territoire.</b> Nous avons gardé uniquement l'Auvergne-Rhône-Alpes. Cela a rendu le modèle plus simple et nous a permis de tester les résultats sur des gares que nous connaissons.</li>
 </ul>
-<p class="consigne">Ajoute ta position sur ces décisions : les as-tu proposées, soutenues, discutées ? Y a-t-il eu des désaccords, et comment ont-ils été tranchés ?</p>
+<p>Je soutenais ces décisions, surtout le fait de garder un périmètre limité. Dans la base, une fonctionnalité supprimée signifie aussi moins de tables, moins de jointures et moins de risques d'erreur. Les choix ont été discutés en équipe à partir des données disponibles. Quand une donnée ne pouvait pas être utilisée correctement, nous avons essayé de trouver une solution plus simple ou de retirer cette partie.</p>
 
 <h2><span class="n">4</span>Difficultés et réponses</h2>
 <table>
   <tr><th style="width:34%">Difficulté</th><th>Ce que nous avons fait</th></tr>
-  <tr><td>Données touristiques mal classées (bars ou bibliothèques comptés comme visites)</td><td>Règles de classement explicites et contrôles automatiques qui échouent si l'erreur revient.</td></tr>
-  <tr><td>Premiers résultats d'analyse trompeurs (classes reflétant la taille des villes, « pépites » de banlieue)</td><td>Résultats confrontés au terrain, méthode changée quand ils n'avaient pas de sens, limites écrites dans le rapport.</td></tr>
-  <tr><td>Conclusion trop rapide : « le retard par ligne n'existe pas en données ouvertes »</td><td>Nous n'avions cherché que chez la SNCF. Une recherche plus large sur data.gouv.fr a donné un jeu tiers, vérifié contre les chiffres officiels avant usage.</td></tr>
-  <tr><td><span class="a-completer">Difficulté d'organisation vécue (charge, disponibilités en alternance, répartition…)</span></td><td><span class="a-completer">…</span></td></tr>
+  <tr><td>Comprendre la structure des données sources</td><td>Nous avons étudié les fichiers avant de créer les tables et avons choisi des noms de colonnes plus simples pour la base.</td></tr>
+  <tr><td>Plusieurs codes UIC pour certaines gares</td><td>Nous avons éclaté ces codes afin d'avoir une ligne par gare dans la table, sans perdre les relations avec les trajets.</td></tr>
+  <tr><td>Des lieux peuvent être proches de plusieurs gares</td><td>Nous avons créé une table de liaison entre les lieux et les gares, avec la distance en mètres.</td></tr>
+  <tr><td>Des erreurs dans les données peuvent passer inaperçues</td><td>Nous avons ajouté des contrôles automatiques sur les clés, les durées, les dates, les distances et les scénarios d'utilisation.</td></tr>
+  <tr><td>Le modèle devait rester utilisable par l'application</td><td>Nous avons testé les requêtes avec les trois gares pilotes et adapté les tables quand une donnée était trop difficile à récupérer.</td></tr>
 </table>
+<p>La difficulté la plus importante pour moi a été de ne pas vouloir tout mettre dans une seule table. Au début, j'avais tendance à chercher une solution rapide, mais cela aurait rendu les vérifications plus compliquées. J'ai appris à découper les données selon leur rôle, puis à vérifier les relations entre les tables. Cela demande plus de travail au départ, mais cela évite beaucoup de problèmes ensuite.</p>
 
 <h2><span class="n">5</span>Bilan personnel</h2>
-<p class="consigne">En 8 à 12 lignes : ce que tu as appris (techniquement et en gestion de projet), ce qui a bien fonctionné dans l'équipe, ce que tu ferais différemment (par exemple vérifier la disponibilité des données avant de rédiger le livrable 1, se fixer des points d'étape plus fréquents), et le lien avec ton alternance ou ton projet professionnel.</p>
-<p><span class="a-completer">Ce projet m'a appris … Ce qui a le mieux fonctionné … Si c'était à refaire, je … Dans mon entreprise, …</span></p>
+<p>Ce projet m'a permis d'apprendre à construire une base de données pour une application réelle. J'ai utilisé DuckDB, travaillé sur la modélisation des données et compris l'intérêt des clés, des tables de liaison et des contrôles de qualité. Je suis aussi devenu plus attentif aux limites des données : une source peut être disponible sans être suffisamment précise pour la fonctionnalité que nous voulons afficher.</p>
+<p>Ce qui a bien fonctionné dans l'équipe, c'est la séparation des responsabilités. Chaque personne pouvait avancer sur son lot, tout en restant en contact avec les autres pour vérifier les besoins. Les scripts reproductibles ont aussi été utiles : ils nous ont permis de reconstruire la base après une modification et de savoir si elle était toujours correcte.</p>
+<p>Si je recommençais, je demanderais plus tôt aux personnes qui utilisent la base de préciser les résultats attendus. Cela aurait évité certaines adaptations du modèle en cours de projet. Je fixerais aussi des points de vérification plus fréquents, surtout avant d'ajouter une nouvelle table ou une nouvelle relation.</p>
+<p>Cette expérience me sera utile dans mon alternance et dans les projets où plusieurs sources doivent être réunies. J'ai appris que le stockage ne doit pas seulement contenir les données, il doit aussi rendre les données fiables, compréhensibles et simples à utiliser. C'est ce que je veux appliquer dans les projets suivants.</p>
 
 </body>
 </html>
