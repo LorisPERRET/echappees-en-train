@@ -52,6 +52,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view donnees >/dev/null 2>&1 || \
-            gh release create donnees --title "Données de l'application" \
+            gh release create donnees --target master --latest --title "Données de l'application" \
               --notes "Base DuckDB reconstruite chaque semaine par le workflow Données."
           gh release upload donnees data/processed/escapades.duckdb data/raw/manifest.json --clobber

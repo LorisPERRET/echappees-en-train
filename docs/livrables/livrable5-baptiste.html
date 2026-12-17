@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Livrable 5 — Rapport individuel sur la gestion de projet</title>
+<link rel="stylesheet" href="style.css">
+<style>
+@page { @bottom-left { content: "SAÉ Open Data · Groupe 2 · Livrable 5"; } }
+html { font-size: 9.6pt; }
+h2 { margin-top: 14px; }
+.consigne { font-size: 8.5pt; color: #7a5b00; background: #fff8dc; border: 1px dashed #d4b106; padding: 4px 8px; margin: 4px 0 8px; }
+</style>
+</head>
+<body>
+
+<span class="etiquette">SAÉ OPEN DATA · DÉFI « TOURISME EN TRAIN »</span>
+<h1>Rapport individuel sur la gestion de projet</h1>
+
+<h2><span class="n">1</span>Mon rôle dans l'équipe</h2>
+<p>Au sein du groupe 2, j'ai principalement pris en charge <b>l'application et la visualisation</b> : le parcours utilisateur, l'affichage des trains, des lieux et des cartes dans Streamlit. J'ai construit la page « Où partir ? » à partir de la story map, relié l'interface à la base DuckDB et testé le parcours sur les trois gares pilotes. C'était la partie que je maîtrisais le moins au départ : je n'avais jamais conçu une interface pensée pour un utilisateur qui ne connaît rien aux données. Je suis intervenu en appui sur la chaîne de données et les analyses, en remontant les incohérences visibles à l'écran, et sur la relecture des livrables.</p>
+<table>
+  <tr><th style="width:34%">Lot de travail</th><th style="width:22%">Responsable</th><th>Ma contribution</th></tr>
+  <tr><td>Cadrage, story map (Miro), livrable 1</td><td>Équipe</td><td>Ateliers Miro ; parcours de Léa</td></tr>
+  <tr><td>Collecte et base de données (ETL, DuckDB)</td><td>Yann (sources, ETL), Corentin (modèle DuckDB)</td><td>Requêtes de l'application ; erreurs signalées</td></tr>
+  <tr><td>Application (Streamlit)</td><td>Baptiste (moi)</td><td>Parcours, affiches, cartes, trains, visites ; tests</td></tr>
+  <tr><td>Analyses (livrable 3)</td><td>Armand</td><td>Profils, pépites et retards dans l'application</td></tr>
+  <tr><td>Déploiement et publication data.gouv.fr</td><td>Loris</td><td>Vérification de l'application en ligne</td></tr>
+  <tr><td>Rédaction et relecture des livrables</td><td>Équipe</td><td>Parties sur l'application (livrable 2) ; relecture</td></tr>
+</table>
+
+<h2><span class="n">2</span>Organisation du projet</h2>
+<p><b>Méthode.</b> Nous avons cadré le projet avec une <b>story map</b> sur Miro (tableau « SAE Open Data Train ») : un persona, Léa, étudiante lyonnaise sans voiture, son parcours de bout en bout (choisir une gare, une date, voir les destinations, choisir ses trains et ses visites), puis un découpage en versions. La V1 se limite aux trains directs en Auvergne-Rhône-Alpes, testée sur trois gares pilotes ; la V2 ajoute une correspondance. Le critère de réussite est mesurable : un testeur choisit une sortie en moins de trois minutes.</p>
+<p><b>Phases.</b> Le travail a suivi quatre étapes, chacune terminée par une vérification : (0) exploration et bilan de faisabilité des données ; (1) chaîne de données et contrôles qualité automatiques ; (2) application V1 ; (3) analyses, déploiement et livrables. Passer par un bilan de faisabilité avant de coder nous a évité de construire des fonctions sur des données qui n'existent pas.</p>
+<p><b>Outils.</b> Miro pour le cadrage et les priorités ; un dépôt Git unique sur le GitLab de l'ISIMA pour le code, les analyses et les livrables ; des scripts reproductibles plutôt que des manipulations à la main, pour que chacun puisse régénérer la base et les figures sur son poste. Pour la coordination, une messagerie de groupe et des points d'équipe lors des semaines à l'école. Des assistants d'IA ont aidé à écrire du code et à reformuler les livrables ; chaque résultat a été relu, exécuté et confronté aux données.</p>
+<table>
+  <tr><th style="width:22%">Jalon</th><th>Contenu</th></tr>
+  <tr><td>16 au 20 octobre 2026</td><td>Lancement, choix du défi « Tourisme en train », répartition des rôles</td></tr>
+  <tr><td>23 octobre 2026</td><td>Livrable 1 : présentation de la solution</td></tr>
+  <tr><td>Fin octobre 2026</td><td>Story map et priorités V1/V2 sur Miro</td></tr>
+  <tr><td>23 au 30 novembre 2026</td><td>Retours sur le livrable 1, point sur l'équipe, échanges avec les enseignants sur les livrables 2 et 3</td></tr>
+  <tr><td>8 décembre 2026</td><td>Bilan de faisabilité ; décisions de périmètre (abandon des prix et du vélo) ; base et application V1</td></tr>
+  <tr><td>18 décembre 2026</td><td>Livrables 2 à 5 ; application en ligne et réutilisation publiée sur data.gouv.fr</td></tr>
+</table>
+
+<h2><span class="n">3</span>Décisions de pilotage</h2>
+<p>Le principal enjeu de gestion a été l'<b>écart entre l'ambition du livrable 1 et ce que permettent les données</b>. Plutôt que de tenir toutes les promesses à moitié, nous avons réduit le périmètre pour livrer un parcours complet :</p>
+<ul>
+  <li><b>Retards par ligne.</b> La régularité TER n'est publiée que par région et par mois : nous avons d'abord remplacé le « moteur résilient » par une analyse régionale. Le 10 décembre, nous avons trouvé une archive ouverte des retards : l'application affiche maintenant le retard moyen de chaque trajet.</li>
+  <li><b>Vélo et prix.</b> Abandonnés par décision d'équipe : le vélo doublait l'intégration, et aucun jeu ouvert ne donne le prix d'un billet TER à une date.</li>
+  <li><b>Territoire.</b> L'Auvergne-Rhône-Alpes seulement, pour pouvoir tester nous-mêmes les résultats sur des gares que nous connaissons.</li>
+</ul>
+<p>J'ai soutenu ces réductions de périmètre : du côté de l'application, un parcours complet sur une région valait mieux qu'une interface pleine de fonctions vides. J'ai surtout défendu l'ajout du retard par trajet une fois l'archive trouvée, parce qu'il se plaçait naturellement dans la fiche aller-retour. L'abandon du vélo a été discuté plus longuement ; nous l'avons tranché ensemble, sur le critère de la valeur pour Léa.</p>
+
+<h2><span class="n">4</span>Difficultés et réponses</h2>
+<table>
+  <tr><th style="width:34%">Difficulté</th><th>Ce que nous avons fait, ce que j'ai fait</th></tr>
+  <tr><td>Disponibilités limitées par l'alternance : semaines en entreprise décalées, peu de temps commun</td><td>Travail en parallèle sur un dépôt unique, scripts reproductibles pour que chacun régénère la base seul.</td></tr>
+  <tr><td>Données touristiques mal classées (bars ou bibliothèques comptés comme visites)</td><td>Règles de classement explicites et contrôles automatiques ; je repérais souvent ces erreurs à l'écran et les remontais à l'équipe.</td></tr>
+  <tr><td>Je ne connaissais pas du tout Streamlit, ni la conception d'une interface pour quelqu'un qui ne connaît rien aux données</td><td>Première version sur une seule page, apprise avec la documentation et des exemples, puis découpée quand le code est devenu trop long : deux pages, un module de requêtes, une charte commune.</td></tr>
+  <tr><td>Streamlit relance tout le script à chaque clic : application lente, choix perdus en changeant de page</td><td>Mise en cache des requêtes ; choix de l'utilisatrice conservés dans l'état de session.</td></tr>
+  <tr><td>Les cartes de Streamlit ne permettaient pas de choisir une destination d'un clic</td><td>Passage à Folium : un clic sur un cercle ouvre la fiche ; une mini-carte montre les visites à pied autour de la gare.</td></tr>
+  <tr><td>Un rendu de « tableau de bord », peu engageant pour une sortie touristique</td><td>Charte graphique et affiches en HTML : photo de la commune, ou paysage dessiné selon le profil de la gare.</td></tr>
+</table>
+
+<h2><span class="n">5</span>Bilan personnel</h2>
+<p>Ce projet m'a appris que la qualité d'une application de données se joue autant dans l'interface que dans la base : des données justes mais mal présentées ne servent à personne. Techniquement, j'ai appris Streamlit de zéro et à séparer les requêtes de l'affichage. En gestion de projet, j'ai vu l'intérêt d'un bilan de faisabilité avant de coder et d'un critère de réussite mesurable. Ce qui a le mieux fonctionné : la story map, fil conducteur commun, et la confrontation de chaque résultat au terrain. Si c'était à refaire, je vérifierais la disponibilité des données avant d'écrire le livrable 1 et je ferais tester l'application plus tôt par des personnes extérieures au groupe. Pour mon alternance, je retiens la démarche : partir d'un utilisateur précis et réduire le périmètre pour livrer complet.</p>
+
+</body>
+</html>

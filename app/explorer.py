@@ -426,13 +426,19 @@ else:
         for t, n in compte.items()) + "</div>", unsafe_allow_html=True)
     col_liste, col_mini = st.columns([3, 2], gap="large")
     with col_liste:
+        # Les lieux cochés sont mémorisés par identifiant : un changement de filtre ne garde que ceux
+        # qui sont encore dans la liste, sans décaler la sélection sur d'autres lignes.
+        coches = st.session_state.setdefault(f"coches-{uic_d}", set())
         vue = L.assign(distance=L.distance_m.map(distance_txt),
-                       site_web=L.site_web.fillna("")
-                       )[["nom", "distance", "type_libelle", "site_web"]]
-        sel = st.dataframe(
+                       site_web=L.site_web.fillna(""),
+                       choisi=L.id_lieu.isin(coches)
+                       )[["choisi", "nom", "distance", "type_libelle", "site_web"]]
+        # La clé suit le contenu de la liste : l'éditeur stocke ses modifications par position de ligne.
+        edite = st.data_editor(
             vue, hide_index=True, width="stretch", height=420,
-            on_select="rerun", selection_mode="multi-row", key=f"lieux-{uic_d}",
+            disabled=["nom", "distance", "type_libelle", "site_web"], key=f"lieux-{uic_d}-{hash(tuple(L.id_lieu))}",
             column_config={
+                "choisi": st.column_config.CheckboxColumn("", width="small"),
                 "nom": st.column_config.TextColumn("Lieu", width="medium"),
                 "distance": st.column_config.TextColumn("Distance", width="small",
                                                         help="À vol d'oiseau depuis la gare : "
@@ -440,8 +446,10 @@ else:
                 "type_libelle": st.column_config.TextColumn("Type", width="medium"),
                 "site_web": st.column_config.LinkColumn("Site", display_text="ouvrir", width="small"),
             })
+        coches -= set(L.id_lieu)
+        coches |= set(L.id_lieu[edite.choisi.to_numpy()])
         st.caption("Coche les lieux qui t'intéressent pour les ajouter à ton escapade.")
-        choisis = L.iloc[sel.selection.rows]
+        choisis = L[L.id_lieu.isin(coches)]
     with col_mini:
         mini = folium.Map(location=[dest.lat, dest.lon], zoom_start=14 if a_pied else 12,
                           tiles="OpenStreetMap")
