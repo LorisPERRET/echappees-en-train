@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Livrable 5 — Rapport individuel sur la gestion de projet</title>
+<link rel="stylesheet" href="style.css">
+<style>
+@page { @bottom-left { content: "SAÉ Open Data · Groupe 2 · Livrable 5"; } }
+html { font-size: 9.6pt; }
+h2 { margin-top: 14px; }
+.consigne { font-size: 8.5pt; color: #7a5b00; background: #fff8dc; border: 1px dashed #d4b106; padding: 4px 8px; margin: 4px 0 8px; }
+</style>
+</head>
+<body>
+
+<span class="etiquette">SAÉ OPEN DATA · DÉFI « TOURISME EN TRAIN »</span>
+<h1>Rapport individuel sur la gestion de projet</h1>
+
+<h2><span class="n">1</span>Mon rôle dans l'équipe</h2>
+<p>Au sein du groupe 2, j'ai principalement pris en charge <b>l'analyse de données avancée</b> (livrable 3) : pré-traitement, statistiques univariées et bivariées, classification des gares, modèle des « pépites », classement des événements et régularité des TER. Mes traitements sont des scripts Python reproductibles (graine 42) dans <code>analysis/</code>, avec des sorties JSON dans <code>docs/resultats/</code>. Ce que je maîtrisais le moins au départ : classer des événements à partir de leur texte. Je suis intervenu en appui sur la qualité des données, en corrigeant les communes et les marchés à la source, et sur la relecture des livrables.</p>
+<table>
+  <tr><th style="width:34%">Lot de travail</th><th style="width:22%">Responsable</th><th>Ma contribution</th></tr>
+  <tr><td>Cadrage, story map (Miro), livrable 1</td><td>Équipe</td><td>Ateliers Miro ; besoins d'analyse du parcours de Léa</td></tr>
+  <tr><td>Collecte et base de données (ETL, DuckDB)</td><td>Yann (sources, ETL), Corentin (modèle DuckDB)</td><td>Accents des communes, dédoublonnage, filtrage des marchés</td></tr>
+  <tr><td>Application (Streamlit)</td><td>Baptiste</td><td>Profils de gares, pépites et retards fournis à l'affichage</td></tr>
+  <tr><td>Analyses (livrable 3)</td><td>Armand (moi)</td><td>Statistiques, classification, modèles, événements, TER</td></tr>
+  <tr><td>Déploiement et publication data.gouv.fr</td><td>Loris</td><td>Contrôle des résultats d'analyse dans l'application en ligne</td></tr>
+  <tr><td>Rédaction et relecture des livrables</td><td>Équipe</td><td>Livrable 3 ; relecture des autres livrables</td></tr>
+</table>
+
+<h2><span class="n">2</span>Organisation du projet</h2>
+<p><b>Méthode.</b> Nous avons cadré le projet avec une <b>story map</b> sur Miro (tableau « SAE Open Data Train ») : un persona, Léa, étudiante lyonnaise sans voiture, son parcours de bout en bout (choisir une gare, une date, voir les destinations, choisir ses trains et ses visites), puis un découpage en versions. La V1 se limite aux trains directs en Auvergne-Rhône-Alpes, testée sur trois gares pilotes ; la V2 ajoute une correspondance. Le critère de réussite est mesurable : un testeur choisit une sortie en moins de trois minutes.</p>
+<p><b>Phases.</b> Le travail a suivi quatre étapes, chacune terminée par une vérification : (0) exploration et bilan de faisabilité des données ; (1) chaîne de données et contrôles qualité automatiques ; (2) application V1 ; (3) analyses, déploiement et livrables. Pour l'analyse, un script indépendant par étape m'a permis de corriger des anomalies sans tout relancer.</p>
+<p><b>Outils.</b> Miro pour le cadrage et les priorités ; un dépôt Git unique sur le GitLab de l'ISIMA pour le code, les analyses et les livrables ; des scripts reproductibles plutôt que des manipulations à la main, pour que chacun puisse régénérer la base et les figures sur son poste. Pour la coordination, une messagerie de groupe et des points d'équipe lors des semaines à l'école. Des assistants d'IA ont aidé à écrire du code et à reformuler les livrables ; chaque résultat a été relu, exécuté et confronté aux données.</p>
+<table>
+  <tr><th style="width:22%">Jalon</th><th>Contenu</th></tr>
+  <tr><td>16 au 20 octobre 2026</td><td>Lancement, choix du défi « Tourisme en train », répartition des rôles</td></tr>
+  <tr><td>23 octobre 2026</td><td>Livrable 1 : présentation de la solution</td></tr>
+  <tr><td>Fin octobre 2026</td><td>Story map et priorités V1/V2 sur Miro</td></tr>
+  <tr><td>23 au 30 novembre 2026</td><td>Retours sur le livrable 1, point sur l'équipe, échanges avec les enseignants sur les livrables 2 et 3</td></tr>
+  <tr><td>8 décembre 2026</td><td>Bilan de faisabilité ; décisions de périmètre (abandon des prix et du vélo) ; pré-traitement</td></tr>
+  <tr><td>18 décembre 2026</td><td>Livrables 2 à 5 ; application en ligne et réutilisation publiée sur data.gouv.fr</td></tr>
+</table>
+
+<h2><span class="n">3</span>Décisions de pilotage</h2>
+<p>Le principal enjeu de gestion a été l'<b>écart entre l'ambition du livrable 1 et ce que permettent les données</b>. Plutôt que de tenir toutes les promesses à moitié, nous avons réduit le périmètre pour livrer un parcours complet :</p>
+<ul>
+  <li><b>Retards par ligne.</b> La régularité TER n'est publiée que par région et par mois : nous avons d'abord remplacé le « moteur résilient » par une analyse régionale (moyenne 90,0 %, novembre à 87,1 %). Nous avons ensuite trouvé une archive ouverte (Train Nomade) : croisée avec l'historique régional, elle donne le retard moyen de chaque trajet.</li>
+  <li><b>Vélo et prix.</b> Abandonnés par décision d'équipe : le vélo doublait l'intégration, et aucun jeu ouvert ne donne le prix d'un billet TER à une date.</li>
+  <li><b>Territoire.</b> L'Auvergne-Rhône-Alpes seulement, pour pouvoir tester nous-mêmes les résultats sur des gares que nous connaissons.</li>
+</ul>
+<p>Côté analyses, j'ai pris des décisions du même ordre : exclure du modèle de fréquentation les grandes gares (segments SNCF A, B, C), isoler les 82 gares de moins de 15 lieux dans une classe « Offre limitée » et afficher les limites (saisonnalité arrêtée au 31 décembre 2026, test annoté par une seule personne, marge d'environ ± 8 points).</p>
+
+<h2><span class="n">4</span>Difficultés et réponses</h2>
+<table>
+  <tr><th style="width:34%">Difficulté</th><th>Ce que nous avons fait, ce que j'ai fait</th></tr>
+  <tr><td>Disponibilités limitées par l'alternance : semaines en entreprise décalées, peu de temps commun</td><td>Travail en parallèle sur un dépôt unique ; mes sorties JSON laissaient l'application avancer sans m'attendre.</td></tr>
+  <tr><td>Données imparfaites : 20 % des communes sans accents, marchés annuels saturant l'affichage, 27 % des événements au type trompeur</td><td>Correction des noms (11 956 fiches), filtrage des marchés selon le jour mentionné, annotation manuelle (160 + 120 exemples).</td></tr>
+  <tr><td>Un premier classement des gares qui reflétait surtout la taille des villes (silhouette 0,20)</td><td>Passage aux parts thématiques standardisées ; k-means à 7 profils, stabilité vérifiée par bootstrap (ARI 0,69), CAH de Ward, ACP et carte.</td></tr>
+  <tr><td>« Fausses pépites » : haltes proches se partageant les voyageurs (vallée de Chamonix)</td><td>Forêt aléatoire (R² 0,62 en plis) puis filtres : distance aux pôles, lieux à pied, écart de fréquentation ; 10 gares retenues.</td></tr>
+  <tr><td>Je n'avais jamais classé de textes : 2 192 types d'événements, classes déséquilibrées</td><td>453 règles pour regrouper en 8 catégories, puis TF-IDF et régression logistique repondérée : 0,72 d'exactitude sur 120 tests distincts.</td></tr>
+</table>
+
+<h2><span class="n">5</span>Bilan personnel</h2>
+<p>Ce projet m'a appris qu'une analyse ne vaut que par ses données : une large part de mon temps est allée au pré-traitement, et c'est lui qui a rendu les modèles crédibles. Techniquement, j'ai appris à adapter les méthodes à des distributions très asymétriques et à valider un modèle sur plusieurs découpages. Si c'était à refaire, je lancerais plus tôt l'audit des règles métier et des textes d'événements, pour consacrer plus de temps à l'annotation avec un second annotateur, et j'ajouterais dès le départ le regroupement des gares à moins de 2 km et la population communale de l'INSEE. Pour mon alternance, je retiens : vérifier les données avant de modéliser, et dire ce que les résultats ne permettent pas de conclure.</p>
+
+</body>
+</html>
